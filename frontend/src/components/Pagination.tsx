@@ -4,17 +4,29 @@ export function Pagination({
   total,
   limit,
   onPage,
+  itemLabel,
+  showPageInfo = false,
+  prevLabel = "Zurück",
+  nextLabel = "Weiter",
 }: {
   page: number;
   totalPages: number;
   total: number;
   limit: number;
   onPage: (p: number) => void;
+  /** Optional noun for the range summary, e.g. "Prüfungen". */
+  itemLabel?: string;
+  /** Show an explicit "Seite X von Y" next to the range summary. */
+  showPageInfo?: boolean;
+  prevLabel?: string;
+  nextLabel?: string;
 }) {
+  const suffix = itemLabel ? ` ${itemLabel}` : "";
   if (totalPages <= 1) {
     return (
       <p className="toolbar__count" style={{ margin: "24px auto 0", textAlign: "center" }}>
-        {total === 0 ? "0 Ergebnisse" : `1–${total} von ${total}`}
+        {total === 0 ? "0 Ergebnisse" : `1–${total} von ${total}${suffix}`}
+        {showPageInfo && total > 0 ? ` · Seite 1 von 1` : ""}
       </p>
     );
   }
@@ -38,7 +50,7 @@ export function Pagination({
         className="pagination__btn"
         onClick={() => onPage(page - 1)}
         disabled={page <= 1}
-        aria-label="Zurück"
+        aria-label={prevLabel}
       >
         ←
       </button>
@@ -63,13 +75,19 @@ export function Pagination({
         className="pagination__btn"
         onClick={() => onPage(page + 1)}
         disabled={page >= totalPages}
-        aria-label="Weiter"
+        aria-label={nextLabel}
       >
         →
       </button>
       <span className="toolbar__count" style={{ marginLeft: 12, whiteSpace: "nowrap" }}>
         {from}–{to} von {total}
+        {suffix}
       </span>
+      {showPageInfo && (
+        <span className="toolbar__count" style={{ marginLeft: 12, whiteSpace: "nowrap" }}>
+          Seite {page} von {totalPages}
+        </span>
+      )}
     </div>
   );
 }

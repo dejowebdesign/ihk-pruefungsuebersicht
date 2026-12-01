@@ -80,7 +80,7 @@ export function createApp() {
         "GET /api/oral/themes (auth)",
         "POST /api/oral/pool (admin)",
         "PATCH /api/oral/pool/:id (admin)",
-        "GET /api/oral/exams (auth, all exams)",
+        "GET /api/oral/exams?status=all|active|completed (auth)",
         "GET /api/oral/exams/:id (auth)",
         "GET /api/oral/exams/:id/score (auth)",
         "GET /api/oral/exams/:id/pdf (auth, completed only)",

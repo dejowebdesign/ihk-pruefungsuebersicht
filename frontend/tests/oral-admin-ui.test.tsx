@@ -68,7 +68,26 @@ function mockApi(opts: {
       });
     }
     if (url.startsWith("/api/oral/exams?") || url === "/api/oral/exams") {
-      return json(200, { data: exams, pagination: { page: 1, limit: 50, total: exams.length, totalPages: 1 } });
+      const parsed = new URL(url, "http://localhost");
+      const status = parsed.searchParams.get("status");
+      const page = Number(parsed.searchParams.get("page") ?? "1") || 1;
+      const limit = Number(parsed.searchParams.get("limit") ?? "50") || 50;
+      const filtered =
+        status === "completed"
+          ? exams.filter((e) => e.status === "completed")
+          : status === "active"
+            ? exams.filter((e) => e.status !== "completed")
+            : exams;
+      const start = (page - 1) * limit;
+      return json(200, {
+        data: filtered.slice(start, start + limit),
+        pagination: {
+          page,
+          limit,
+          total: filtered.length,
+          totalPages: Math.ceil(filtered.length / limit) || 1,
+        },
+      });
     }
     if (method === "DELETE") {
       return deleteStatus >= 400

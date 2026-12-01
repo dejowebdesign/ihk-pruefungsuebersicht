@@ -37,6 +37,9 @@ import { loadExamReport, buildExamReportPdf, reportFileName } from "../../oral/p
 
 export const oral = new Hono<{ Variables: AuthVariables }>();
 
+/** Completed-exam overview: hard cap of 10 rows per page. */
+const COMPLETED_EXAMS_PAGE_SIZE = 10;
+
 // ---- read: pool questions + themes ----
 
 oral.get("/pool", async (c) => {
@@ -185,18 +188,46 @@ oral.patch("/pool/:id", requireAdmin, async (c) => {
   }
 });
 
-// ---- read: exams list (all exams, both roles) ----
+// ---- read: exams list (all by default; ?status=active|completed, both roles) ----
 
 oral.get("/exams", async (c) => {
-  const p = parsePagination(c);
+  const filterRaw = c.req.query("status") ?? "all";
+  if (!["all", "completed", "active"].includes(filterRaw)) {
+    return apiError(c, 400, "invalid status filter");
+  }
+  const filter = filterRaw as "all" | "completed" | "active";
+
+  const parsed = parsePagination(c);
+  // The completed overview is a 10-per-page list. Clamping here (instead of
+  // only in the UI) guarantees the API can never hand out more than 10
+  // completed exams at once, even when a caller asks for a larger limit.
+  const limit =
+    filter === "completed" ? Math.min(parsed.limit, COMPLETED_EXAMS_PAGE_SIZE) : parsed.limit;
+  const p = { page: parsed.page, limit, offset: (parsed.page - 1) * limit };
+
+  const where =
+    filter === "completed"
+      ? { status: "completed" }
+      : filter === "active"
+        ? { status: { in: ["draft", "in_progress"] } }
+        : {};
+  // Completed exams are ordered by the actual completion time. `createdAt`
+  // is only a deterministic tie-breaker (and a fallback for legacy rows whose
+  // completedAt is null).
+  const orderBy =
+    filter === "completed"
+      ? [{ completedAt: "desc" as const }, { createdAt: "desc" as const }]
+      : [{ createdAt: "desc" as const }];
+
   const [items, total] = await Promise.all([
     prisma().oralExam.findMany({
-      orderBy: { createdAt: "desc" },
+      where,
+      orderBy,
       skip: p.offset,
       take: p.limit,
       include: { candidate: { select: { name: true } } },
     }),
-    prisma().oralExam.count(),
+    prisma().oralExam.count({ where }),
   ]);
   return c.json(paginated(items, total, p));
 });

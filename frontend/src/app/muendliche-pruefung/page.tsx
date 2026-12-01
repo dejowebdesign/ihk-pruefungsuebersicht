@@ -5,13 +5,21 @@ import { useRouter } from "next/navigation";
 import { api, ApiClientError, type Paginated, type OralExam } from "@/lib/api";
 import { ErrorState } from "@/components/States";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { Pagination } from "@/components/Pagination";
 import { useIdentity } from "@/lib/use-identity";
 import { canManageExams } from "@/lib/auth";
+
+const COMPLETED_PAGE_SIZE = 10;
+const ACTIVE_PAGE_SIZE = 50;
 
 function statusLabel(s: string): string {
   if (s === "completed") return "Abgeschlossen";
   if (s === "in_progress") return "In Prüfung";
   return "Entwurf";
+}
+
+function formatDate(value: string | null): string {
+  return value ? new Date(value).toLocaleDateString("de-DE") : "—";
 }
 
 export default function OralExamsPage() {
@@ -21,9 +29,13 @@ export default function OralExamsPage() {
   // the server-side `requireStaff` guard.
   const canManage = canManageExams(user?.role);
 
-  const [data, setData] = useState<Paginated<OralExam> | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [active, setActive] = useState<Paginated<OralExam> | null>(null);
+  const [completed, setCompleted] = useState<Paginated<OralExam> | null>(null);
+  const [completedPage, setCompletedPage] = useState(1);
+  const [activeLoading, setActiveLoading] = useState(true);
+  const [completedLoading, setCompletedLoading] = useState(true);
+  const [activeError, setActiveError] = useState<string | null>(null);
+  const [completedError, setCompletedError] = useState<string | null>(null);
 
   const [name, setName] = useState("");
   const [date, setDate] = useState("");
@@ -37,22 +49,56 @@ export default function OralExamsPage() {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+  const loadActive = useCallback(async () => {
+    setActiveLoading(true);
+    setActiveError(null);
     try {
-      setData(await api.oralExams(1, 50));
+      setActive(await api.oralExams(1, ACTIVE_PAGE_SIZE, "active"));
     } catch (e: unknown) {
-      setError(e instanceof ApiClientError ? e.message : "Prüfungen konnten nicht geladen werden.");
-      setData(null);
+      setActiveError(
+        e instanceof ApiClientError
+          ? e.message
+          : "Laufende Prüfungen konnten nicht geladen werden.",
+      );
+      setActive(null);
     } finally {
-      setLoading(false);
+      setActiveLoading(false);
+    }
+  }, []);
+
+  const loadCompleted = useCallback(async (targetPage: number) => {
+    setCompletedLoading(true);
+    setCompletedError(null);
+    try {
+      let res = await api.oralExams(targetPage, COMPLETED_PAGE_SIZE, "completed");
+      // After a delete or a status change the requested page can fall past the
+      // end of the list. Clamp to the last real page instead of showing an
+      // empty table with an impossible page number.
+      const lastPage = Math.max(1, res.pagination.totalPages);
+      if (targetPage > lastPage) {
+        res = await api.oralExams(lastPage, COMPLETED_PAGE_SIZE, "completed");
+        setCompletedPage(lastPage);
+      }
+      setCompleted(res);
+    } catch (e: unknown) {
+      setCompletedError(
+        e instanceof ApiClientError
+          ? e.message
+          : "Abgeschlossene Prüfungen konnten nicht geladen werden.",
+      );
+      setCompleted(null);
+    } finally {
+      setCompletedLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    void loadActive();
+  }, [loadActive]);
+
+  useEffect(() => {
+    void loadCompleted(completedPage);
+  }, [loadCompleted, completedPage]);
 
   async function createExam(e: React.FormEvent) {
     e.preventDefault();
@@ -80,18 +126,30 @@ export default function OralExamsPage() {
     }
   }
 
+  function requestDelete(exam: OralExam) {
+    setDeleteError(null);
+    setNotice(null);
+    setPendingDelete(exam);
+  }
+
   async function confirmDelete() {
-    if (!pendingDelete) return;
+    const exam = pendingDelete;
+    if (!exam) return;
     setDeleting(true);
     setDeleteError(null);
     try {
-      const res = await api.oralDeleteExam(pendingDelete.id);
+      const res = await api.oralDeleteExam(exam.id);
       setPendingDelete(null);
       setNotice(
-        `Prüfung von ${pendingDelete.candidate.name} wurde gelöscht (${res.deletedItems} Einträge).`,
+        `Prüfung von ${exam.candidate.name} wurde gelöscht (${res.deletedItems} Einträge).`,
       );
-      // Refresh the overview so the removed row disappears.
-      await load();
+      // Refresh the list that contained the row. `loadCompleted` also clamps
+      // an out-of-range page when the last row of the last page was removed.
+      if (exam.status === "completed") {
+        await loadCompleted(completedPage);
+      } else {
+        await loadActive();
+      }
     } catch (e: unknown) {
       setDeleteError(
         e instanceof ApiClientError ? e.message : "Die Prüfung konnte nicht gelöscht werden.",
@@ -147,90 +205,57 @@ export default function OralExamsPage() {
         </p>
       )}
 
-      <h2 style={{ marginTop: 28, marginBottom: 12 }}>Letzte Prüfungen</h2>
+      <h2 style={{ marginTop: 28, marginBottom: 12 }}>Laufende Prüfungen</h2>
 
-      {loading ? (
-        <div className="oral-card">Lade Prüfungen …</div>
-      ) : error ? (
-        <ErrorState message={error} onRetry={load} />
-      ) : !data || data.data.length === 0 ? (
+      {activeLoading ? (
+        <div className="oral-card">Lade laufende Prüfungen …</div>
+      ) : activeError ? (
+        <ErrorState message={activeError} onRetry={loadActive} />
+      ) : !active || active.data.length === 0 ? (
         <div className="oral-card">
-          Noch keine Prüfungen vorhanden. Erstelle die erste Prüfung oben.
+          Keine laufenden Prüfungen. Erstelle oben eine neue Prüfung.
         </div>
       ) : (
-        <div className="oral-card" style={{ padding: 0 }}>
-          <div className="table-scroll">
-            <table className="oral-table">
-              <thead>
-                <tr>
-                  <th>Prüfling</th>
-                  <th>Datum</th>
-                  <th>Ergebnis</th>
-                  <th>Status</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.data.map((exam) => (
-                  <tr key={exam.id}>
-                    <td>{exam.candidate.name}</td>
-                    <td>{exam.examDate ? new Date(exam.examDate).toLocaleDateString("de-DE") : "—"}</td>
-                    <td>
-                      {exam.status === "completed" && exam.result ? (
-                        <>
-                          <strong>{Math.round(exam.percent)} %</strong>{" "}
-                          <span className={`oral-status oral-status--${exam.result === "Bestanden" ? "pass" : "fail"}`}>
-                            {exam.result}
-                          </span>
-                        </>
-                      ) : (
-                        "—"
-                      )}
-                    </td>
-                    <td>
-                      <span className={`oral-status oral-status--${exam.status}`}>{statusLabel(exam.status)}</span>
-                    </td>
-                    <td>
-                      <div className="oral-row-actions">
-                        <Link className="btn btn--ghost btn--sm" href={`/muendliche-pruefung/${exam.id}`}>
-                          {exam.status === "completed" ? "Ansehen" : "Fortsetzen"}
-                        </Link>
-                        {exam.status === "completed" && (
-                          <>
-                            <a
-                              className="btn btn--ghost btn--sm"
-                              href={api.oralExamPdfUrl(exam.id)}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              PDF öffnen
-                            </a>
-                            <a className="btn btn--ghost btn--sm" href={api.oralExamPdfUrl(exam.id, true)}>
-                              PDF herunterladen
-                            </a>
-                          </>
-                        )}
-                        {canManage && (
-                          <button
-                            type="button"
-                            className="btn btn--danger-ghost btn--sm"
-                            onClick={() => {
-                              setDeleteError(null);
-                              setNotice(null);
-                              setPendingDelete(exam);
-                            }}
-                          >
-                            Löschen
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <ExamTable
+          exams={active.data}
+          ariaLabel="Laufende Prüfungen"
+          dateLabel="Datum"
+          dateOf={(exam) => exam.examDate}
+          canManage={canManage}
+          onDelete={requestDelete}
+        />
+      )}
+
+      <h2 style={{ marginTop: 32, marginBottom: 12 }}>Abgeschlossene Prüfungen</h2>
+
+      {completedLoading ? (
+        <div className="oral-card">Lade abgeschlossene Prüfungen …</div>
+      ) : completedError ? (
+        <ErrorState message={completedError} onRetry={() => loadCompleted(completedPage)} />
+      ) : !completed || completed.data.length === 0 ? (
+        <div className="oral-card">Noch keine abgeschlossenen Prüfungen vorhanden.</div>
+      ) : (
+        <>
+          <ExamTable
+            exams={completed.data}
+            ariaLabel="Abgeschlossene Prüfungen"
+            dateLabel="Abgeschlossen"
+            dateOf={(exam) => exam.completedAt}
+            canManage={canManage}
+            onDelete={requestDelete}
+          />
+          <Pagination
+            page={completed.pagination.page}
+            totalPages={completed.pagination.totalPages}
+            total={completed.pagination.total}
+            limit={completed.pagination.limit}
+            onPage={setCompletedPage}
+            itemLabel="Prüfungen"
+            showPageInfo
+            prevLabel="Vorherige Seite"
+            nextLabel="Nächste Seite"
+          />
+        </>
       )}
 
       <ConfirmDialog
@@ -254,6 +279,94 @@ export default function OralExamsPage() {
           </>
         }
       />
+    </div>
+  );
+}
+
+function ExamTable({
+  exams,
+  ariaLabel,
+  dateLabel,
+  dateOf,
+  canManage,
+  onDelete,
+}: {
+  exams: OralExam[];
+  ariaLabel: string;
+  dateLabel: string;
+  dateOf: (exam: OralExam) => string | null;
+  canManage: boolean;
+  onDelete: (exam: OralExam) => void;
+}) {
+  return (
+    <div className="oral-card" style={{ padding: 0 }}>
+      <div className="table-scroll">
+        <table className="oral-table" aria-label={ariaLabel}>
+          <thead>
+            <tr>
+              <th>Prüfling</th>
+              <th>{dateLabel}</th>
+              <th>Ergebnis</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {exams.map((exam) => (
+              <tr key={exam.id}>
+                <td>{exam.candidate.name}</td>
+                <td>{formatDate(dateOf(exam))}</td>
+                <td>
+                  {exam.status === "completed" && exam.result ? (
+                    <>
+                      <strong>{Math.round(exam.percent)} %</strong>{" "}
+                      <span className={`oral-status oral-status--${exam.result === "Bestanden" ? "pass" : "fail"}`}>
+                        {exam.result}
+                      </span>
+                    </>
+                  ) : (
+                    "—"
+                  )}
+                </td>
+                <td>
+                  <span className={`oral-status oral-status--${exam.status}`}>{statusLabel(exam.status)}</span>
+                </td>
+                <td>
+                  <div className="oral-row-actions">
+                    <Link className="btn btn--ghost btn--sm" href={`/muendliche-pruefung/${exam.id}`}>
+                      {exam.status === "completed" ? "Ansehen" : "Fortsetzen"}
+                    </Link>
+                    {exam.status === "completed" && (
+                      <>
+                        <a
+                          className="btn btn--ghost btn--sm"
+                          href={api.oralExamPdfUrl(exam.id)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          PDF öffnen
+                        </a>
+                        <a className="btn btn--ghost btn--sm" href={api.oralExamPdfUrl(exam.id, true)}>
+                          PDF herunterladen
+                        </a>
+                      </>
+                    )}
+                    {canManage && (
+                      <button
+                        type="button"
+                        className="btn btn--danger-ghost btn--sm"
+                        onClick={() => onDelete(exam)}
+                      >
+                        Löschen
+                      </button>
+                    )}
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
