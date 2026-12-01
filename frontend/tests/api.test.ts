@@ -141,6 +141,15 @@ describe("api client", () => {
     expect(init.body).toBeUndefined();
   });
 
+  it("oralExams passes page, limit and the status filter", async () => {
+    const spy = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      mockFetch({ body: { data: [], pagination: { page: 2, limit: 10, total: 0, totalPages: 1 } } }),
+    );
+    await api.oralExams(2, 10, "completed");
+    const [url] = spy.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("/api/oral/exams?page=2&limit=10&status=completed");
+  });
+
   it("user management calls the admin endpoints", async () => {
     const spy = vi.spyOn(globalThis, "fetch").mockResolvedValue(mockFetch({ body: { data: [] } }));
     await api.users();

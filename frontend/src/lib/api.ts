@@ -210,6 +210,8 @@ export interface OralReplaceQuestionResult {
   replaced: OralReplacedQuestion;
 }
 
+export type OralExamStatusFilter = "all" | "completed" | "active";
+
 export interface OralExam {
   id: string;
   candidateId: string;
@@ -424,8 +426,10 @@ export const api = {
       method: "PATCH",
       body: JSON.stringify(input),
     }),
-  oralExams: (page = 1, limit = 50) =>
-    request<Paginated<OralExam>>(`/api/oral/exams${buildQuery({ page, limit })}`),
+  oralExams: (page = 1, limit = 50, status?: OralExamStatusFilter) =>
+    request<Paginated<OralExam>>(
+      `/api/oral/exams${buildQuery({ page, limit, status })}`,
+    ),
   oralExam: (id: string) => request<OralExam>(`/api/oral/exams/${id}`),
   oralExamScore: (id: string) => request<OralExamScore>(`/api/oral/exams/${id}/score`),
 
