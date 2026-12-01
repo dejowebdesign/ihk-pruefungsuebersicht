@@ -150,6 +150,7 @@ describe("middleware page authorization", () => {
       "/vergleich",
       "/admin",
       "/admin/users",
+      "/admin/fragen-editor",
     ]) {
       stubFetch(() => meResponse("examiner"));
       const res = await middleware(req(path, { cookie: "ihk_session=tok" }));

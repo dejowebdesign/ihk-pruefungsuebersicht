@@ -145,6 +145,46 @@ describe("api client", () => {
     expect(JSON.parse(init.body as string)).toEqual({ active: false });
   });
 
+  it("oralPool sends search and theme filter params", async () => {
+    const body = { data: [], pagination: { page: 1, limit: 10, total: 0, totalPages: 1 } };
+    const spy = vi.spyOn(globalThis, "fetch").mockResolvedValue(mockFetch({ body }));
+    await api.oralPool(2, 10, "Festnahme", "theme-1");
+    const url = spy.mock.calls[0][0] as string;
+    expect(url).toContain("/api/oral/pool?");
+    expect(url).toContain("page=2");
+    expect(url).toContain("limit=10");
+    expect(url).toContain("q=Festnahme");
+    expect(url).toContain("themeId=theme-1");
+  });
+
+  it("oralCreateQuestion posts the three editable fields", async () => {
+    const spy = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      mockFetch({ status: 201, body: { id: "q1" } }),
+    );
+    await api.oralCreateQuestion({ themeId: "t1", question: "Frage?", answer: "Antwort." });
+    const [url, init] = spy.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("/api/oral/pool");
+    expect(init.method).toBe("POST");
+    expect(JSON.parse(init.body as string)).toEqual({
+      themeId: "t1",
+      question: "Frage?",
+      answer: "Antwort.",
+    });
+  });
+
+  it("oralUpdateQuestion patches by id and escapes the id", async () => {
+    const spy = vi.spyOn(globalThis, "fetch").mockResolvedValue(mockFetch({ body: { id: "q1" } }));
+    await api.oralUpdateQuestion("a/b", { themeId: "t2", question: "Neu?", answer: "Neu." });
+    const [url, init] = spy.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("/api/oral/pool/a%2Fb");
+    expect(init.method).toBe("PATCH");
+    expect(JSON.parse(init.body as string)).toEqual({
+      themeId: "t2",
+      question: "Neu?",
+      answer: "Neu.",
+    });
+  });
+
   it("throws ApiClientError with backend message on non-2xx", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       mockFetch({ status: 400, body: { error: "Bad request" } }),

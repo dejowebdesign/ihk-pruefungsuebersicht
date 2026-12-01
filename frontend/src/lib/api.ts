@@ -153,6 +153,14 @@ export interface OralQuestion {
 
 export type OralRating = "richtig" | "teilweise richtig" | "falsch";
 
+/** Editable fields of a pool question. `excelId`, `nr`, `source` and `checked`
+ *  are server-owned and deliberately not part of the input. */
+export interface OralQuestionInput {
+  themeId: string;
+  question: string;
+  answer: string;
+}
+
 /** Per-theme weighted result, computed server-side from the stored ratings. */
 export interface OralThemeBreakdown {
   themeName: string;
@@ -384,8 +392,20 @@ export const api = {
 
   // ── Oral exam (Phase 8) ──────────────────────────────────────────────────
   oralThemes: () => request<{ data: OralTheme[] }>("/api/oral/themes"),
-  oralPool: (page = 1, limit = 300) =>
-    request<Paginated<OralQuestion>>(`/api/oral/pool${buildQuery({ page, limit })}`),
+  oralPool: (page = 1, limit = 300, q?: string, themeId?: string) =>
+    request<Paginated<OralQuestion>>(
+      `/api/oral/pool${buildQuery({ page, limit, q, themeId })}`,
+    ),
+  oralCreateQuestion: (input: OralQuestionInput) =>
+    request<OralQuestion>("/api/oral/pool", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+  oralUpdateQuestion: (id: string, input: OralQuestionInput) =>
+    request<OralQuestion>(`/api/oral/pool/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: JSON.stringify(input),
+    }),
   oralExams: (page = 1, limit = 50) =>
     request<Paginated<OralExam>>(`/api/oral/exams${buildQuery({ page, limit })}`),
   oralExam: (id: string) => request<OralExam>(`/api/oral/exams/${id}`),

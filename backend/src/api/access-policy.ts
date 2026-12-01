@@ -51,6 +51,13 @@ export function requiredAccess(method: string, path: string): Access {
     // allowed for both roles. Only seeding the question pool stays admin-only,
     // since that mutates the shared pool rather than an exam.
     if (clean === "/oral/seed" || clean.startsWith("/oral/seed/")) return "admin";
+    // The question pool is readable for examiners (the simulation draws from
+    // it) but editable only by administrators. Method-based so the read path
+    // stays open while POST/PATCH/DELETE are refused at this central gate, in
+    // addition to the route-level requireAdmin guards.
+    if (clean === "/oral/pool" || clean.startsWith("/oral/pool/")) {
+      return method === "GET" || method === "HEAD" ? "authenticated" : "admin";
+    }
     return "authenticated";
   }
   return "public";

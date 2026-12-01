@@ -11,7 +11,8 @@
 // The legacy ADMIN_TOKEN still works and maps to the admin role (see
 // api/identity.ts), so existing tooling is unaffected.
 
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
+import { randomUUID } from "node:crypto";
 import { prisma } from "../../db/prisma";
 import { requireAdmin, requireStaff, type AuthVariables } from "../identity";
 import { apiError, paginated, parsePagination } from "../helpers";
@@ -36,14 +37,33 @@ export const oral = new Hono<{ Variables: AuthVariables }>();
 
 oral.get("/pool", async (c) => {
   const p = parsePagination(c);
+  const q = c.req.query("q")?.trim();
+  const themeId = c.req.query("themeId")?.trim();
+  // Search covers the question, the Musterantwort and the human-readable
+  // excelId, so an editor can find a question by either text or its ID.
+  // Optional and additive: without `q`/`themeId` the endpoint behaves exactly
+  // as before.
+  const where = {
+    ...(themeId ? { themeId } : {}),
+    ...(q
+      ? {
+          OR: [
+            { question: { contains: q } },
+            { answer: { contains: q } },
+            { excelId: { contains: q } },
+          ],
+        }
+      : {}),
+  };
   const [items, total] = await Promise.all([
     prisma().oralQuestion.findMany({
+      where,
       orderBy: { excelId: "asc" },
       skip: p.offset,
       take: p.limit,
       include: { theme: { select: { name: true, weight: true, orderKey: true } } },
     }),
-    prisma().oralQuestion.count(),
+    prisma().oralQuestion.count({ where }),
   ]);
   return c.json(paginated(items, total, p));
 });
@@ -51,6 +71,114 @@ oral.get("/pool", async (c) => {
 oral.get("/themes", async (c) => {
   const themes = await prisma().oralTheme.findMany({ orderBy: { orderKey: "asc" } });
   return c.json({ data: themes });
+});
+
+// ---- write: create / edit a pool question (admin only) ----
+//
+// Manual questions are additive only: they get a fresh `MAN-<uuid>` excelId and
+// the next free `nr` within their theme. Existing questions, excelIds, themes
+// and exam snapshots are never touched. `source`/`checked` stay NULL because a
+// manual entry has no Excel source row.
+
+type QuestionInput = { themeId: string; question: string; answer: string };
+
+type QuestionInputResult =
+  | { ok: true; value: QuestionInput }
+  | { ok: false; status: number; error: string };
+
+async function readQuestionInput(c: Context<{ Variables: AuthVariables }>): Promise<QuestionInputResult> {
+  let body: Record<string, unknown>;
+  try {
+    body = (await c.req.json()) ?? {};
+  } catch {
+    return { ok: false, status: 400, error: "invalid JSON body" };
+  }
+  const themeId = typeof body.themeId === "string" ? body.themeId.trim() : "";
+  const question = typeof body.question === "string" ? body.question.trim() : "";
+  const answer = typeof body.answer === "string" ? body.answer.trim() : "";
+  if (!themeId) return { ok: false, status: 400, error: "themeId is required" };
+  if (!question) return { ok: false, status: 400, error: "question is required" };
+  if (!answer) return { ok: false, status: 400, error: "answer is required" };
+  return { ok: true, value: { themeId, question, answer } };
+}
+
+async function themeExists(id: string): Promise<boolean> {
+  return Boolean(
+    await prisma().oralTheme.findUnique({ where: { id }, select: { id: true } }),
+  );
+}
+
+/** Fresh `MAN-<uuid>` id that is guaranteed not to collide with the pool. */
+async function nextManualExcelId(): Promise<string> {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const candidate = `MAN-${randomUUID()}`;
+    const taken = await prisma().oralQuestion.findUnique({
+      where: { excelId: candidate },
+      select: { id: true },
+    });
+    if (!taken) return candidate;
+  }
+  throw new Error("could not generate a unique excelId");
+}
+
+oral.post("/pool", requireAdmin, async (c) => {
+  const input = await readQuestionInput(c);
+  if (!input.ok) return apiError(c, input.status, input.error);
+  if (!(await themeExists(input.value.themeId))) {
+    return apiError(c, 400, "unknown themeId");
+  }
+  try {
+    const max = await prisma().oralQuestion.aggregate({
+      where: { themeId: input.value.themeId },
+      _max: { nr: true },
+    });
+    const created = await prisma().oralQuestion.create({
+      data: {
+        excelId: await nextManualExcelId(),
+        themeId: input.value.themeId,
+        // Append after the highest existing number; never renumber the pool.
+        nr: (max._max.nr ?? 0) + 1,
+        source: null,
+        question: input.value.question,
+        answer: input.value.answer,
+        checked: null,
+      },
+      include: { theme: { select: { name: true, weight: true, orderKey: true } } },
+    });
+    return c.json(created, 201);
+  } catch (e) {
+    return apiError(c, 400, e instanceof Error ? e.message : "could not create question");
+  }
+});
+
+oral.patch("/pool/:id", requireAdmin, async (c) => {
+  const id = c.req.param("id");
+  const input = await readQuestionInput(c);
+  if (!input.ok) return apiError(c, input.status, input.error);
+  const existing = await prisma().oralQuestion.findUnique({
+    where: { id },
+    select: { id: true },
+  });
+  if (!existing) return apiError(c, 404, "question not found");
+  if (!(await themeExists(input.value.themeId))) {
+    return apiError(c, 400, "unknown themeId");
+  }
+  try {
+    // Only the three editable fields are written. `excelId`, `nr`, `source` and
+    // `checked` are deliberately absent so an edit can never rewrite them.
+    const updated = await prisma().oralQuestion.update({
+      where: { id },
+      data: {
+        themeId: input.value.themeId,
+        question: input.value.question,
+        answer: input.value.answer,
+      },
+      include: { theme: { select: { name: true, weight: true, orderKey: true } } },
+    });
+    return c.json(updated);
+  } catch (e) {
+    return apiError(c, 400, e instanceof Error ? e.message : "could not update question");
+  }
 });
 
 // ---- read: exams list (all exams, both roles) ----
