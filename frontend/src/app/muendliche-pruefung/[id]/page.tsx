@@ -47,6 +47,8 @@ export default function OralExamPage({ params }: { params: { id: string } }) {
   const [saving, setSaving] = useState(false);
   const [copied, setCopied] = useState(false);
   const [completing, setCompleting] = useState(false);
+  const [replacing, setReplacing] = useState(false);
+  const [replaceNotice, setReplaceNotice] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -126,6 +128,29 @@ export default function OralExamPage({ params }: { params: { id: string } }) {
     }
   }
 
+  async function replaceQuestion() {
+    const item = exam?.items?.[current];
+    if (!item || replacing) return;
+    setReplacing(true);
+    setError(null);
+    setReplaceNotice(null);
+    try {
+      await api.oralReplaceQuestion(id, item.orderKey);
+      await load();
+      setReplaceNotice("Frage wurde zufällig ausgetauscht.");
+    } catch (e: unknown) {
+      if (e instanceof ApiClientError && e.status === 409) {
+        setError("Im Themenbereich ist keine weitere Frage verfügbar.");
+      } else {
+        setError(
+          e instanceof ApiClientError ? e.message : "Frage konnte nicht ausgetauscht werden.",
+        );
+      }
+    } finally {
+      setReplacing(false);
+    }
+  }
+
   async function copyOverall() {
     if (!exam) return;
     // Luna transfer: only the single overall percent, nothing else.
@@ -182,6 +207,11 @@ export default function OralExamPage({ params }: { params: { id: string } }) {
       </p>
 
       {error && <p className="state" role="alert" style={{ padding: 12 }}>{error}</p>}
+      {replaceNotice && (
+        <p className="inline-notice" role="status">
+          {replaceNotice}
+        </p>
+      )}
 
       {isCompleted ? (
         <ResultView exam={exam} onCopy={copyOverall} copied={copied} items={items} />
@@ -199,8 +229,16 @@ export default function OralExamPage({ params }: { params: { id: string } }) {
           saving={saving}
           onRate={rate}
           onSaveNote={saveNote}
-          onPrev={() => setCurrent((c) => Math.max(0, c - 1))}
-          onNext={() => setCurrent((c) => Math.min(items.length - 1, c + 1))}
+          onReplace={replaceQuestion}
+          replacing={replacing}
+          onPrev={() => {
+            setReplaceNotice(null);
+            setCurrent((c) => Math.max(0, c - 1));
+          }}
+          onNext={() => {
+            setReplaceNotice(null);
+            setCurrent((c) => Math.min(items.length - 1, c + 1));
+          }}
           onComplete={completeExam}
           completing={completing}
           livePercent={livePercent}
@@ -251,13 +289,26 @@ function ExamTaker(props: {
   saving: boolean;
   onRate: (r: OralRating | null) => void;
   onSaveNote: () => void;
+  onReplace: () => void;
+  replacing: boolean;
   onPrev: () => void;
   onNext: () => void;
   onComplete: () => void;
   completing: boolean;
   livePercent: number;
 }) {
-  const { item, index, total, onPrev, onNext, onComplete, completing, livePercent } = props;
+  const {
+    item,
+    index,
+    total,
+    onPrev,
+    onNext,
+    onComplete,
+    completing,
+    livePercent,
+    onReplace,
+    replacing,
+  } = props;
   const progress = Math.round(((index + 1) / total) * 100);
   return (
     <div className="oral-take">
@@ -272,7 +323,19 @@ function ExamTaker(props: {
           <span className="oral-take__theme">{item.themeName}</span>
           <span className="oral-take__weight">Gewichtung: {item.weight} %</span>
         </div>
-        <div className="oral-take__question">{item.question.question}</div>
+        <div className="oral-take__question-row">
+          <div className="oral-take__question">{item.question.question}</div>
+          <button
+            type="button"
+            className="oral-icon-btn"
+            title="Frage zufällig austauschen"
+            aria-label="Frage zufällig austauschen"
+            onClick={onReplace}
+            disabled={replacing}
+          >
+            <RefreshCwIcon />
+          </button>
+        </div>
 
         {item.question.answer && (
           <div className="oral-take__answer">
@@ -336,5 +399,27 @@ function ExamTaker(props: {
         </div>
       </div>
     </div>
+  );
+}
+
+/** Feather "refresh-cw": swap the current question for a random one. */
+function RefreshCwIcon() {
+  return (
+    <svg
+      width="17"
+      height="17"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <polyline points="23 4 23 10 17 10" />
+      <polyline points="1 20 1 14 7 14" />
+      <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+    </svg>
   );
 }

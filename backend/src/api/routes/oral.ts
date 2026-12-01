@@ -21,7 +21,11 @@ import {
   completeExam,
   updateExam,
   deleteExam,
+  replaceExamQuestion,
   ExamNotFoundError,
+  ExamQuestionNotFoundError,
+  ExamCompletedError,
+  NoReplacementAvailableError,
   EXAM_STATUSES,
   type ExamStatus,
 } from "../../oral/service";
@@ -252,6 +256,33 @@ oral.patch("/exams/:id/questions/:order", requireStaff, async (c) => {
     const msg = e instanceof Error ? e.message : "could not rate question";
     if (msg.includes("not found")) return apiError(c, 404, "exam question not found");
     return apiError(c, 400, msg);
+  }
+});
+
+// ---- write: replace the current question with a random unused one (staff) ----
+//
+// Same theme, same slot/weight, never a question this exam has already seen.
+// The replaced wording is kept in OralExamQuestionReplacement for traceability.
+
+oral.post("/exams/:id/questions/:order/replace", requireStaff, async (c) => {
+  const examId = c.req.param("id");
+  const order = Number(c.req.param("order"));
+  if (!Number.isInteger(order) || order < 1 || order > ORAL_QUESTIONS_PER_EXAM) {
+    return apiError(c, 400, "invalid question order");
+  }
+  try {
+    const result = await replaceExamQuestion(prisma(), examId, order);
+    return c.json({ ok: true, ...result });
+  } catch (e) {
+    if (e instanceof ExamNotFoundError) return apiError(c, 404, "exam not found");
+    if (e instanceof ExamQuestionNotFoundError) {
+      return apiError(c, 404, "exam question not found");
+    }
+    if (e instanceof ExamCompletedError) return apiError(c, 409, "exam is completed");
+    if (e instanceof NoReplacementAvailableError) {
+      return apiError(c, 409, "no replacement question available in this theme");
+    }
+    return apiError(c, 400, e instanceof Error ? e.message : "could not replace question");
   }
 });
 

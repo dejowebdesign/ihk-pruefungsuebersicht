@@ -261,6 +261,199 @@ export async function completeExam(db: PrismaClient, examId: string): Promise<vo
   });
 }
 
+// ---- random question replacement (live exam only) ----
+
+export class ExamQuestionNotFoundError extends Error {
+  constructor(examId: string, orderKey: number) {
+    super(`exam question not found: ${examId}#${orderKey}`);
+    this.name = "ExamQuestionNotFoundError";
+  }
+}
+
+export class ExamCompletedError extends Error {
+  constructor(examId: string) {
+    super(`exam is completed: ${examId}`);
+    this.name = "ExamCompletedError";
+  }
+}
+
+export class NoReplacementAvailableError extends Error {
+  constructor(themeName: string) {
+    super(`no replacement question available in theme "${themeName}"`);
+    this.name = "NoReplacementAvailableError";
+  }
+}
+
+export interface ReplacedQuestionSnapshot {
+  questionId: string;
+  excelId: string;
+  questionText: string;
+  answerText: string | null;
+  rating: string | null;
+  points: number;
+  note: string | null;
+  candidateAnswer: string | null;
+}
+
+export interface ReplaceQuestionResult {
+  item: {
+    id: string;
+    examId: string;
+    questionId: string;
+    orderKey: number;
+    themeName: string;
+    weight: number;
+    rating: string | null;
+    points: number;
+    note: string | null;
+    candidateAnswer: string | null;
+    questionText: string | null;
+    answerText: string | null;
+    question: {
+      excelId: string;
+      question: string;
+      answer: string | null;
+      source: string | null;
+    };
+  };
+  replaced: ReplacedQuestionSnapshot;
+}
+
+function isUniqueConstraintError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error as { code?: string }).code === "P2002"
+  );
+}
+
+/**
+ * Replace the question at `orderKey` with a random unused question from the
+ * same theme.
+ *
+ * Guarantees:
+ *   - the slot, theme snapshot and weight stay untouched (13-question shape),
+ *   - the replacement is from the item's (normalized) theme and was never used
+ *     in this exam before — neither currently nor in a previous replacement,
+ *   - only the target item changes; every other item and rating is untouched,
+ *   - the replaced question's wording and rating state is copied to the audit
+ *     table before the live item is overwritten,
+ *   - completed exams are refused,
+ *   - concurrent requests cannot produce duplicate questions: the
+ *     (examId, questionId) unique index rejects a race and the transaction is
+ *     retried with a fresh read.
+ */
+export async function replaceExamQuestion(
+  db: PrismaClient,
+  examId: string,
+  orderKey: number,
+  rng: Rng = Math.random,
+): Promise<ReplaceQuestionResult> {
+  const MAX_ATTEMPTS = 3;
+  let lastError: unknown;
+
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+    try {
+      return await db.$transaction(
+        async (tx) => {
+          const exam = await tx.oralExam.findUnique({
+            where: { id: examId },
+            select: { id: true, status: true },
+          });
+          if (!exam) throw new ExamNotFoundError(examId);
+          if (exam.status === "completed") throw new ExamCompletedError(examId);
+
+          const items = await tx.oralExamQuestion.findMany({
+            where: { examId },
+            include: {
+              question: { select: { excelId: true, question: true, answer: true } },
+            },
+          });
+          const item = items.find((i) => i.orderKey === orderKey);
+          if (!item) throw new ExamQuestionNotFoundError(examId, orderKey);
+
+          // Never reuse a question this exam has already seen, including one
+          // that was replaced away earlier (kept in the audit table).
+          const history = await tx.oralExamQuestionReplacement.findMany({
+            where: { examItemId: { in: items.map((i) => i.id) } },
+            select: { questionId: true },
+          });
+          const usedIds = new Set([
+            ...items.map((i) => i.questionId),
+            ...history.map((h) => h.questionId),
+          ]);
+
+          const themeName = normalizeThemeName(item.themeName);
+          const themes = await tx.oralTheme.findMany({ select: { id: true, name: true } });
+          const theme = themes.find((t) => normalizeThemeName(t.name) === themeName);
+          if (!theme) throw new NoReplacementAvailableError(item.themeName);
+
+          const candidates = await tx.oralQuestion.findMany({
+            where: { themeId: theme.id, id: { notIn: [...usedIds] } },
+            select: { id: true, excelId: true, question: true, answer: true },
+          });
+          if (candidates.length === 0) throw new NoReplacementAvailableError(item.themeName);
+
+          const pick = Math.min(
+            candidates.length - 1,
+            Math.max(0, Math.floor(rng() * candidates.length)),
+          );
+          const next = candidates[pick];
+
+          const replaced: ReplacedQuestionSnapshot = {
+            questionId: item.questionId,
+            excelId: item.question.excelId,
+            questionText: item.questionText ?? item.question.question,
+            answerText: item.answerText ?? item.question.answer,
+            rating: item.rating,
+            points: item.points,
+            note: item.note,
+            candidateAnswer: item.candidateAnswer,
+          };
+
+          await tx.oralExamQuestionReplacement.create({
+            data: { examItemId: item.id, ...replaced },
+          });
+
+          const updated = await tx.oralExamQuestion.update({
+            where: { id: item.id },
+            data: {
+              questionId: next.id,
+              questionText: next.question,
+              answerText: next.answer,
+              // The replacement is a fresh question: a rating/answer written
+              // for the old wording must not carry over (it is kept above).
+              rating: null,
+              points: 0,
+              note: null,
+              candidateAnswer: null,
+            },
+            include: {
+              question: {
+                select: { excelId: true, question: true, answer: true, source: true },
+              },
+            },
+          });
+
+          await recomputeScoreTx(tx, examId);
+
+          return { item: updated, replaced };
+        },
+        { maxWait: 30_000, timeout: 30_000 },
+      );
+    } catch (error) {
+      if (isUniqueConstraintError(error) && attempt < MAX_ATTEMPTS - 1) {
+        lastError = error;
+        continue;
+      }
+      throw error;
+    }
+  }
+
+  throw lastError ?? new Error("could not replace exam question");
+}
+
 /** Update exam metadata (date/examiner/status) without touching questions. */
 export async function updateExam(
   db: PrismaClient,

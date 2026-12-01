@@ -84,6 +84,7 @@ export function createApp() {
         "GET /api/oral/exams/:id/pdf (auth, completed only)",
         "POST /api/oral/exams (staff)",
         "PATCH /api/oral/exams/:id/questions/:order (staff)",
+        "POST /api/oral/exams/:id/questions/:order/replace (staff)",
         "POST /api/oral/exams/:id/complete (staff)",
         "PATCH /api/oral/exams/:id (staff)",
         "DELETE /api/oral/exams/:id?confirm=true (staff)",

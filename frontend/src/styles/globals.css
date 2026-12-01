@@ -1807,6 +1807,58 @@ p.state {
   font-weight: 600;
   letter-spacing: -0.01em;
 }
+.oral-take__question-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 12px 0 16px;
+}
+.oral-take__question-row .oral-take__question {
+  flex: 1 1 auto;
+  margin: 0;
+}
+.oral-icon-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  margin-top: -3px; /* optical alignment with the first question line */
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+}
+.oral-icon-btn:hover {
+  color: var(--primary);
+  background: var(--bg-subtle);
+  border-color: var(--border);
+}
+.oral-icon-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.oral-icon-btn:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+.oral-icon-btn:disabled svg {
+  animation: oral-spin 0.9s linear infinite;
+}
+@keyframes oral-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .oral-icon-btn:disabled svg {
+    animation: none;
+  }
+}
 .oral-take__answer {
   background: var(--bg-subtle);
   border: 1px solid var(--border);
