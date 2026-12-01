@@ -78,6 +78,16 @@ export default function AdminPage() {
         </section>
 
         <section className="admin-card">
+          <h3>Fragen-Editor</h3>
+          <p className="card__text">
+            Fragen der mündlichen Sachkundeprüfung anlegen und bearbeiten.
+          </p>
+          <a className="btn btn--primary" href="/admin/fragen-editor">
+            Fragen bearbeiten
+          </a>
+        </section>
+
+        <section className="admin-card">
           <h3>Datenimport</h3>
           <p className="card__text">
             Importiert die IHK-Übersicht aus der Google-Sheets-Quelle.

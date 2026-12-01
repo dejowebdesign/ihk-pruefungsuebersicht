@@ -64,6 +64,7 @@ describe("examiner access", () => {
     "/vergleich",
     "/admin",
     "/admin/users",
+    "/admin/fragen-editor",
     "/import",
     "/tabellen",
   ];
@@ -85,6 +86,7 @@ describe("admin access", () => {
     "/fallbeispiele",
     "/admin",
     "/admin/users",
+    "/admin/fragen-editor",
   ];
 
   for (const path of paths) {
