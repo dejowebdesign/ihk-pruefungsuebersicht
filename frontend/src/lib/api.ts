@@ -192,6 +192,24 @@ export interface OralExamQuestion {
   question: { excelId: string; question: string; answer: string | null; source: string | null };
 }
 
+/** The question that was replaced away, kept by the backend for audit. */
+export interface OralReplacedQuestion {
+  questionId: string;
+  excelId: string;
+  questionText: string;
+  answerText: string | null;
+  rating: OralRating | null;
+  points: number;
+  note: string | null;
+  candidateAnswer: string | null;
+}
+
+export interface OralReplaceQuestionResult {
+  ok: true;
+  item: OralExamQuestion;
+  replaced: OralReplacedQuestion;
+}
+
 export interface OralExam {
   id: string;
   candidateId: string;
@@ -425,6 +443,11 @@ export const api = {
       method: "PATCH",
       body: JSON.stringify(input),
     }),
+  oralReplaceQuestion: (examId: string, order: number) =>
+    request<OralReplaceQuestionResult>(
+      `/api/oral/exams/${encodeURIComponent(examId)}/questions/${order}/replace`,
+      { method: "POST" },
+    ),
   oralCompleteExam: (examId: string) =>
     request<{ ok: true }>(`/api/oral/exams/${examId}/complete`, { method: "POST" }),
   oralUpdateExam: (examId: string, input: OralUpdateInput) =>

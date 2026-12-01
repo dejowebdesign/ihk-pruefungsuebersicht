@@ -432,11 +432,41 @@ model OralExamQuestion {
   // The candidate's own answer, as documented by the examiner during the exam.
   // Optional: an exam can be rated without writing the answer down.
   candidateAnswer String?
+  // Original questions that were replaced in this slot, newest last. Audit only:
+  // the live item above always points at the question currently being asked.
+  replacements OralExamQuestionReplacement[]
 
   @@unique([examId, orderKey])
   @@unique([examId, questionId])
   @@index([examId])
   @@index([questionId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// Audit trail for randomly replaced exam questions
+//
+// When an examiner swaps the current question, the live OralExamQuestion row is
+// updated to the replacement. This table keeps the wording AND the rating/
+// answer state of the question that was removed, so the original question
+// remains traceable in the exam history. Pool rows themselves are never
+// modified or deleted.
+// ─────────────────────────────────────────────────────────────────────────
+
+model OralExamQuestionReplacement {
+  id              String   @id @default(cuid())
+  examItemId      String
+  examItem        OralExamQuestion @relation(fields: [examItemId], references: [id], onDelete: Cascade)
+  questionId      String   // old pool question id (audit only, no FK)
+  excelId         String   // old human-readable id at replacement time
+  questionText    String   // old wording at replacement time
+  answerText      String?
+  rating          String?  // old rating, if it had already been rated
+  points          Float    @default(0) // legacy column snapshot
+  note            String?
+  candidateAnswer String?
+  replacedAt      DateTime @default(now())
+
+  @@index([examItemId])
 }
 
 // ─────────────────────────────────────────────────────────────────────────

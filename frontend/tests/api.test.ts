@@ -132,6 +132,15 @@ describe("api client", () => {
     expect(init.method).toBe("DELETE");
   });
 
+  it("oralReplaceQuestion posts to the replace endpoint and escapes the id", async () => {
+    const spy = vi.spyOn(globalThis, "fetch").mockResolvedValue(mockFetch({ body: { ok: true } }));
+    await api.oralReplaceQuestion("e/1", 3);
+    const [url, init] = spy.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("/api/oral/exams/e%2F1/questions/3/replace");
+    expect(init.method).toBe("POST");
+    expect(init.body).toBeUndefined();
+  });
+
   it("user management calls the admin endpoints", async () => {
     const spy = vi.spyOn(globalThis, "fetch").mockResolvedValue(mockFetch({ body: { data: [] } }));
     await api.users();
