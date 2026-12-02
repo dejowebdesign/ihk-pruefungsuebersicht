@@ -17,7 +17,8 @@
     "serve:scheduler": "tsx src/scripts/serve.ts -- --with-scheduler",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev --name init",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "dedupe:case-examples": "tsx src/scripts/dedupe-case-examples.ts"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

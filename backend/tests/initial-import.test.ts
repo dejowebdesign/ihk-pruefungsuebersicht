@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { PrismaClient } from "@prisma/client";
 import { runInitialImport } from "../src/importer/initial-import";
 import type { ImportResult } from "../src/importer/initial-import";
+import { caseExampleFingerprint } from "../src/lib/case-example-fingerprint";
 import { setPrismaClient, disconnectPrisma } from "../src/db/prisma";
 import os from "node:os";
 import path from "node:path";
@@ -55,8 +56,33 @@ describe("initial import (snapshot -> SQLite)", () => {
     expect(shared.questions).toBe(244);
   });
 
-  it("imports 30 case examples", () => {
-    expect(shared.caseExamples).toBe(30);
+  it("imports 12 unique case examples (18 exact duplicates skipped)", () => {
+    expect(shared.caseExamples).toBe(12);
+    expect(shared.warnings).toContain(
+      "Skipped 18 duplicate case example(s) in Master_TOP_Fallbeispiele.",
+    );
+  });
+
+  it("stores every unique case example exactly once", async () => {
+    const rows = await client.caseExample.findMany({
+      where: { importRunId: shared.importRunId! },
+    });
+    expect(rows).toHaveLength(12);
+    expect(new Set(rows.map(caseExampleFingerprint)).size).toBe(rows.length);
+  });
+
+  it("keeps all three different 13-Jähriger solutions", async () => {
+    const rows = await client.caseExample.findMany({
+      where: {
+        importRunId: shared.importRunId!,
+        scenario: "13-Jähriger begeht Diebstahl",
+      },
+      orderBy: { sourceRowNumber: "asc" },
+    });
+    expect(rows).toHaveLength(3);
+    expect(new Set(rows.map(caseExampleFingerprint)).size).toBe(3);
+    expect(new Set(rows.map((r) => r.perfectAnswer)).size).toBe(2);
+    expect(new Set(rows.map((r) => r.legalBasis)).size).toBe(2);
   });
 
   it("preserves raw rows for every sheet", () => {
@@ -68,6 +94,8 @@ describe("initial import (snapshot -> SQLite)", () => {
     const run = await client.importRun.findUnique({ where: { id: shared.importRunId! } });
     expect(run?.status).toBe("SUCCESS");
     expect(run?.sheetsImported).toBe(85);
+    expect(run?.caseExamples).toBe(12);
+    expect(run?.dataRecords).toBe(1220);
   });
 
   it("persists 85 Sheet rows with raw JSON preserved", async () => {
@@ -87,7 +115,7 @@ describe("initial import (snapshot -> SQLite)", () => {
 
   it("links IhkSemantics to the right IHK location", async () => {
     const aachenLoc = await client.ihkLocation.findFirst({
-      where: { importRunId: shared.importRunId, ihkShortName: "Aachen" },
+      where: { importRunId: shared.importRunId!, ihkShortName: "Aachen" },
     });
     expect(aachenLoc).toBeTruthy();
     const sem = await client.ihkSemantics.findMany({

@@ -74,7 +74,10 @@ describe("live importer (snapshot-fed gviz mock)", () => {
     expect(result.sheetsImported).toBe(85);
     expect(result.ihkLocations).toBe(82);
     expect(result.questions).toBe(244);
-    expect(result.caseExamples).toBe(30);
+    expect(result.caseExamples).toBe(12);
+    expect(result.warnings).toContain(
+      "Skipped 18 duplicate case example(s) in Master_TOP_Fallbeispiele.",
+    );
     expect(result.rawRows).toBeGreaterThan(3250);
 
     const run = await client.importRun.findUnique({ where: { id: result.importRunId! } });

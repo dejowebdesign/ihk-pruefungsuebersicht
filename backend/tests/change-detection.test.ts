@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { loadAllSheets } from "../src/lib/snapshot-loader";
 import { persistImport } from "../src/importer/persist";
+import { caseExampleFingerprint } from "../src/lib/case-example-fingerprint";
 import { makeIsolatedDb } from "./helpers/db";
 import type { PrismaClient } from "@prisma/client";
 
@@ -30,6 +31,11 @@ describe("change detection", () => {
     });
     expect(r1.status).toBe("SUCCESS");
     expect(r1.changeCount).toBe(0); // no previous run to compare against
+    const cases = await client.caseExample.findMany({
+      where: { importRunId: r1.importRunId! },
+    });
+    expect(cases).toHaveLength(12);
+    expect(new Set(cases.map(caseExampleFingerprint)).size).toBe(12);
   });
 
   it("second identical import produces zero changes", async () => {
@@ -41,6 +47,13 @@ describe("change detection", () => {
     });
     expect(r2.status).toBe("SUCCESS");
     expect(r2.changeCount).toBe(0);
+    // Repeated imports stay idempotent: the new run again contains exactly one
+    // row per unique case example.
+    const cases = await client.caseExample.findMany({
+      where: { importRunId: r2.importRunId! },
+    });
+    expect(cases).toHaveLength(12);
+    expect(new Set(cases.map(caseExampleFingerprint)).size).toBe(12);
   });
 
   it("detects a changed IHK location field", async () => {
