@@ -60,6 +60,9 @@ export default function FragenEditorPage() {
   const [formError, setFormError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [pendingSwitch, setPendingSwitch] = useState<PendingSwitch>(null);
+  const [pendingDelete, setPendingDelete] = useState<OralQuestion | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const baseline = selected ? formFromQuestion(selected) : EMPTY_FORM;
   const dirty = !sameForm(form, baseline);
@@ -215,6 +218,39 @@ export default function FragenEditorPage() {
     }
   }
 
+  function requestDelete(q: OralQuestion) {
+    setDeleteError(null);
+    setNotice(null);
+    setPendingDelete(q);
+  }
+
+  async function confirmDelete() {
+    const question = pendingDelete;
+    if (!question) return;
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      const result = await api.oralDeleteQuestion(question.id);
+      setPendingDelete(null);
+      if (selected?.id === question.id) resetForm();
+      // Removing the last row of a later page would leave an empty page.
+      if (pool?.data.length === 1 && page > 1) setPage((p) => p - 1);
+      else setRefreshKey((k) => k + 1);
+      setNotice(
+        result.archived
+          ? `Frage ${question.excelId} wurde archiviert und wird bei neuen Prüfungen nicht mehr verwendet.`
+          : `Frage ${question.excelId} wurde gelöscht.`,
+      );
+    } catch (e: unknown) {
+      setPendingDelete(null);
+      setDeleteError(
+        e instanceof ApiClientError ? e.message : "Die Frage konnte nicht gelöscht werden.",
+      );
+    } finally {
+      setDeleting(false);
+    }
+  }
+
   const totalPages = pool?.pagination.totalPages ?? 1;
 
   return (
@@ -234,6 +270,11 @@ export default function FragenEditorPage() {
       {notice && (
         <p className="inline-notice" role="status">
           {notice}
+        </p>
+      )}
+      {deleteError && (
+        <p className="state" role="alert" style={{ padding: 10 }}>
+          {deleteError}
         </p>
       )}
 
@@ -370,7 +411,7 @@ export default function FragenEditorPage() {
               {pool.data.map((q) => {
                 const active = selected?.id === q.id;
                 return (
-                  <li key={q.id}>
+                  <li key={q.id} className="editor-item-row">
                     <button
                       type="button"
                       className={`editor-item${active ? " editor-item--active" : ""}`}
@@ -383,6 +424,31 @@ export default function FragenEditorPage() {
                         {active && <span className="editor-item__active">Ausgewählt</span>}
                       </span>
                       <span className="editor-item__question">{q.question}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="editor-item__delete"
+                      aria-label={`Frage ${q.excelId} löschen`}
+                      title="Frage löschen"
+                      onClick={() => requestDelete(q)}
+                      disabled={deleting}
+                    >
+                      <svg
+                        width="17"
+                        height="17"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M3 6h18" />
+                        <path d="M8 6V4h8v2" />
+                        <path d="M19 6l-1 14H6L5 6" />
+                        <path d="M10 11v6M14 11v6" />
+                      </svg>
                     </button>
                   </li>
                 );
@@ -430,6 +496,29 @@ export default function FragenEditorPage() {
             </p>
             <p className="modal__hint">
               Speichere die Änderungen zuerst, wenn sie erhalten bleiben sollen.
+            </p>
+          </>
+        }
+      />
+
+      <ConfirmDialog
+        open={pendingDelete !== null}
+        danger
+        busy={deleting}
+        title="Frage löschen?"
+        confirmLabel="Löschen"
+        cancelLabel="Abbrechen"
+        onConfirm={confirmDelete}
+        onCancel={() => setPendingDelete(null)}
+        message={
+          <>
+            <p>Möchtest du diese Frage wirklich löschen?</p>
+            <p>
+              <strong>{pendingDelete?.question}</strong>
+            </p>
+            <p className="modal__hint">
+              Bereits verwendete Fragen werden archiviert und bleiben in bestehenden Prüfungen
+              erhalten. Sie werden bei neuen Prüfungen nicht mehr gezogen.
             </p>
           </>
         }

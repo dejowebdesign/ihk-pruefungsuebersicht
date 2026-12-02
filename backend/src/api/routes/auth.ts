@@ -20,6 +20,7 @@ import {
   type PublicUser,
 } from "../../auth/service";
 import { sessionTokenFromRequest, type AuthVariables } from "../identity";
+import { defaultExaminerName } from "../../oral/examiner-name";
 
 export const auth = new Hono<{ Variables: AuthVariables }>();
 
@@ -42,6 +43,9 @@ function publicJson(user: PublicUser) {
     username: user.username,
     role: user.role,
     active: user.active,
+    // Default for the "Prüfer/in" field of a new oral exam. The server still
+    // derives it from the session when the client sends no name.
+    examinerName: defaultExaminerName(user),
   };
 }
 
@@ -87,6 +91,7 @@ auth.get("/me", async (c) => {
       username: identity.username,
       role: identity.role,
       active: true,
+      examinerName: defaultExaminerName(identity),
     },
   });
 });

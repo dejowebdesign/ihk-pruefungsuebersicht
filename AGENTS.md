@@ -653,3 +653,47 @@ width, shadow `0 6px 16px -8px / 0 2px 6px`, nav pills 40px tall / 10px radius /
 - **Limitation:** no production DB in the sandbox; reconciliation used the
   shipped 431-row seed. Manual production-only questions could still be
   near-duplicates, because the seeder is additive and never deletes.
+
+## Phase 14 — Fragen löschen + automatische Prüferzuordnung (DONE)
+
+### Question deletion (`DELETE /api/oral/pool/:id`)
+- **Admin-only at both layers:** the central `access-policy.ts` already returns
+  `admin` for every non-GET `/oral/pool*`, and the route also uses
+  `requireAdmin`. An examiner gets **403**, an anonymous caller **401**.
+- **Archive instead of delete when history could break.** `deletePoolQuestion()`
+  (`backend/src/oral/service.ts`) runs in one transaction:
+  - linked to `OralExamQuestion` or `OralExamQuestionReplacement` → `active=false`;
+  - a shipped seed row (`isSeedQuestion(excelId)`) → `active=false`, even if
+    currently unused, so the seeder cannot resurrect it on restart;
+  - a manual (`MAN-…`) question with no links → physical delete.
+  A concurrent FK insert is caught (`P2003`) and falls back to archiving.
+- **`OralQuestion.active`** (migration `20261202000000_oral_question_active`,
+  default `true`, indexed) is the only new column. `GET /oral/pool`, new exam
+  draws and replacement candidates filter `active: true`. Archived rows still
+  resolve through the exam snapshot/join, so historical exams and PDFs keep
+  their original question/answer text and scores; `seed.ts` counts archived seed
+  rows as present and never writes `active`.
+- **Editor:** trash button per row, `ConfirmDialog` (danger, busy state), success
+  message distinguishes “gelöscht” from “archiviert”, list/page refresh, and a
+  visible error state. No question is deleted silently.
+- **Migration verified on a fresh DB** with `prisma migrate deploy`: all 8
+  migrations apply and an existing `OralQuestion` gets `active=1`.
+
+### Automatic examiner name
+- `defaultExaminerName()` (`backend/src/oral/examiner-name.ts`) is resolved
+  **server-side from the authenticated identity**: admin → `Dejan Popovic`
+  (customer default), examiner → own account name, blank name → `Prüfer/in`.
+  `POST /api/oral/exams` uses it only when the request body has no non-blank
+  `examiner`; `/api/auth/me` and the login response expose the same default.
+- **Not a per-user exam scope:** `OralExam.userId` stays audit-only; every
+  examiner still sees the shared staff area.
+- **Frontend** (`/muendliche-pruefung`) prefills the `Prüfer/in` field from the
+  identity cache/server response. A `useRef` marks user edits, so a late
+  identity refresh never overwrites a typed name; clearing it lets the server
+  fall back automatically. Existing exams are never rewritten.
+- Tests: `backend/tests/oral-question-delete-autofill.test.ts` (12) covers
+  admin/examiner/anonymous, 404, archive-vs-delete, seed resurrection, historical
+  snapshots + PDF, archived-not-drawn, admin/examiner defaults, explicit
+  override and unchanged old exams. Frontend editor/admin suites cover delete
+  confirmation/error/refresh and all prefill branches. Backend 447, frontend 265,
+  frontend build ✓.

@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { api, ApiClientError, type Paginated, type OralExam } from "@/lib/api";
@@ -7,7 +7,7 @@ import { ErrorState } from "@/components/States";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Pagination } from "@/components/Pagination";
 import { useIdentity } from "@/lib/use-identity";
-import { canManageExams } from "@/lib/auth";
+import { canManageExams, examinerNameFor } from "@/lib/auth";
 
 const COMPLETED_PAGE_SIZE = 10;
 const ACTIVE_PAGE_SIZE = 50;
@@ -40,8 +40,16 @@ export default function OralExamsPage() {
   const [name, setName] = useState("");
   const [date, setDate] = useState("");
   const [examiner, setExaminer] = useState("");
+  const examinerTouched = useRef(false);
+  const defaultExaminer = examinerNameFor(user);
   const [creating, setCreating] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+
+  // Prefill once the identity is known (cache first, then the server-confirmed
+  // session). A value the user has typed is never overwritten by a refresh.
+  useEffect(() => {
+    if (!examinerTouched.current) setExaminer(defaultExaminer);
+  }, [defaultExaminer]);
 
   // Pending deletion, held until the user confirms in the dialog.
   const [pendingDelete, setPendingDelete] = useState<OralExam | null>(null);
@@ -181,7 +189,15 @@ export default function OralExamsPage() {
           </div>
           <div className="oral-field">
             <label htmlFor="oral-examiner">Prüfer/in</label>
-            <input id="oral-examiner" value={examiner} onChange={(e) => setExaminer(e.target.value)} placeholder="optional" />
+            <input
+              id="oral-examiner"
+              value={examiner}
+              onChange={(e) => {
+                examinerTouched.current = true;
+                setExaminer(e.target.value);
+              }}
+              placeholder="wird automatisch vorbelegt"
+            />
           </div>
           <button className="btn btn--primary" type="submit" disabled={creating}>
             {creating ? "Erstelle …" : "+ Neue Prüfung"}

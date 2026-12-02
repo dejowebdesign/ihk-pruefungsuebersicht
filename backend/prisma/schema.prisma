@@ -327,11 +327,16 @@ model OralQuestion {
   question   String    // Excel "Frage" (merged continuation fragments)
   answer     String?   // Excel "Erwartungshorizont / Antwortstichpunkte"
   checked    String?   // Excel "Geprueft?"
+  // Archived questions stay in the database because historical exams and the
+  // replacement audit trail still reference them. New exams only draw active
+  // questions; the seeder never flips this back to true.
+  active     Boolean   @default(true)
 
   examItems  OralExamQuestion[]
 
   @@index([themeId])
   @@index([excelId])
+  @@index([active])
 }
 
 // A candidate (Prüfling). Created by the examiner; one candidate may have

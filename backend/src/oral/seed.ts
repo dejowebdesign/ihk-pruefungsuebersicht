@@ -20,6 +20,16 @@ type SeedRow = {
 };
 
 const seedRows = seedRaw as SeedRow[];
+const seedExcelIds = new Set(seedRows.map((r) => r.excelId));
+
+/**
+ * True when a pool row originates from the shipped seed file. Such a row is
+ * archived instead of physically deleted, because the seeder must never
+ * resurrect a deliberately removed question on the next restart.
+ */
+export function isSeedQuestion(excelId: string): boolean {
+  return seedExcelIds.has(excelId);
+}
 
 /** Stable content fingerprint of the shipped seed file (for logging/diagnostics). */
 export function seedFingerprint(rows: SeedRow[] = seedRows): string {
@@ -47,7 +57,9 @@ async function poolMatchesSeed(db: PrismaClient): Promise<boolean> {
       theme: { select: { name: true } },
     },
   });
-  if (stored.length !== seedRows.length) return false;
+  // Extra rows are legitimate (manual questions, archived seed questions).
+  // Only a MISSING seed row forces a seed pass; archived rows still count as
+  // present, so a deliberate archive is never undone by a restart.
   const byId = new Map(stored.map((r) => [r.excelId, r]));
   for (const s of seedRows) {
     const r = byId.get(s.excelId);

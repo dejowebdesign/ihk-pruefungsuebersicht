@@ -148,7 +148,18 @@ export interface OralQuestion {
   question: string;
   answer: string | null;
   checked: string | null;
+  /** Archived questions stay for history but are excluded from new exams. */
+  active?: boolean;
   theme: { name: string; weight: number; orderKey: number };
+}
+
+export interface OralDeleteQuestionResult {
+  ok: true;
+  id: string;
+  /** True when the question was kept for history and only deactivated. */
+  archived: boolean;
+  /** True when the question row was physically removed. */
+  deleted: boolean;
 }
 
 export type OralRating = "richtig" | "teilweise richtig" | "falsch";
@@ -240,6 +251,8 @@ export interface AuthUser {
   username: string;
   role: UserRole;
   active: boolean;
+  /** Server-derived default for the examiner field of a new oral exam. */
+  examinerName?: string | null;
 }
 
 export interface ManagedUser {
@@ -425,6 +438,10 @@ export const api = {
     request<OralQuestion>(`/api/oral/pool/${encodeURIComponent(id)}`, {
       method: "PATCH",
       body: JSON.stringify(input),
+    }),
+  oralDeleteQuestion: (id: string) =>
+    request<OralDeleteQuestionResult>(`/api/oral/pool/${encodeURIComponent(id)}`, {
+      method: "DELETE",
     }),
   oralExams: (page = 1, limit = 50, status?: OralExamStatusFilter) =>
     request<Paginated<OralExam>>(

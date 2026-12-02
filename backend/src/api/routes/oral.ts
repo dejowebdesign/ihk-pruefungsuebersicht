@@ -22,17 +22,20 @@ import {
   completeExam,
   updateExam,
   deleteExam,
+  deletePoolQuestion,
   replaceExamQuestion,
   ExamNotFoundError,
   ExamQuestionNotFoundError,
   ExamCompletedError,
   NoReplacementAvailableError,
+  QuestionNotFoundError,
   EXAM_STATUSES,
   type ExamStatus,
 } from "../../oral/service";
 import { isRating, scoreExam, type Rating } from "../../oral/scoring";
 import { ORAL_QUESTIONS_PER_EXAM, normalizeThemeName } from "../../oral/themes";
 import { seedOralPool } from "../../oral/seed";
+import { defaultExaminerName } from "../../oral/examiner-name";
 import { loadExamReport, buildExamReportPdf, reportFileName } from "../../oral/pdf";
 
 export const oral = new Hono<{ Variables: AuthVariables }>();
@@ -51,6 +54,7 @@ oral.get("/pool", async (c) => {
   // Optional and additive: without `q`/`themeId` the endpoint behaves exactly
   // as before.
   const where = {
+    active: true,
     ...(themeId ? { themeId } : {}),
     ...(q
       ? {
@@ -185,6 +189,17 @@ oral.patch("/pool/:id", requireAdmin, async (c) => {
     return c.json(updated);
   } catch (e) {
     return apiError(c, 400, e instanceof Error ? e.message : "could not update question");
+  }
+});
+
+oral.delete("/pool/:id", requireAdmin, async (c) => {
+  const id = c.req.param("id");
+  try {
+    const result = await deletePoolQuestion(prisma(), id);
+    return c.json({ ok: true, ...result });
+  } catch (e) {
+    if (e instanceof QuestionNotFoundError) return apiError(c, 404, "question not found");
+    return apiError(c, 400, e instanceof Error ? e.message : "could not delete question");
   }
 });
 
@@ -349,8 +364,6 @@ oral.post("/exams", requireStaff, async (c) => {
   if (!name) return apiError(c, 400, "candidateName is required");
   const examDate =
     typeof body.examDate === "string" && body.examDate.length > 0 ? body.examDate : null;
-  const examiner =
-    typeof body.examiner === "string" && body.examiner.length > 0 ? body.examiner : null;
   const statusRaw = typeof body.status === "string" ? body.status : "draft";
   const status: ExamStatus = (EXAM_STATUSES as readonly string[]).includes(statusRaw)
     ? (statusRaw as ExamStatus)
@@ -360,6 +373,14 @@ oral.post("/exams", requireStaff, async (c) => {
   // the request body is ignored so a caller cannot attribute an exam to someone
   // else. This is audit information — every staff member may run every exam.
   const identity = c.get("identity");
+  // An explicitly supplied name may be edited by the examiner; otherwise the
+  // server fills it from the session: admin → fixed customer default,
+  // examiner → own account name.
+  const bodyExaminer =
+    typeof body.examiner === "string" && body.examiner.trim().length > 0
+      ? body.examiner.trim()
+      : null;
+  const examiner = bodyExaminer ?? defaultExaminerName(identity);
 
   try {
     const { examId } = await createExam(prisma(), {
