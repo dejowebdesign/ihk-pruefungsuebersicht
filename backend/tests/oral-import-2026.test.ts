@@ -277,9 +277,10 @@ describe("2026 import — the 35 new questions", () => {
     // and the theme totals grew by exactly the imported amounts
     const umw = rows.filter((r) => r.thema === UMW);
     const stgb = rows.filter((r) => r.thema === STGB);
-    // Phase 10 added 27 UmW / 8 StGB; Phase 11 added 2 UmW / 38 StGB more.
-    expect(umw).toHaveLength(60); // 31 + 27 + 2
-    expect(stgb).toHaveLength(104); // 58 + 8 + 38
+    // Phase 10 added 27 UmW / 8 StGB; Phase 11 added 2 UmW / 38 StGB more;
+    // Phase 13 added 14 UmW / 16 StGB from the 2026-12 Excel workbook.
+    expect(umw).toHaveLength(74); // 31 + 27 + 2 + 14
+    expect(stgb).toHaveLength(120); // 58 + 8 + 38 + 16
   });
 
   it("stores every question and answer verbatim (character for character)", () => {
@@ -369,10 +370,10 @@ describe("2026 import — the 35 new questions", () => {
     expect(byId.get("RdOesO-15")!.frage).toBe("Welche Aufgabe hat die Polizei?");
   });
 
-  it("uses the theme's existing source string, so no new source appears", () => {
+  it("uses a non-empty source string for every imported question", () => {
     const sources = new Set(rows.map((r) => r.quelle));
-    // The 9 pre-existing source values plus the Phase 11 task text.
-    expect(sources.size).toBe(10);
+    // 9 pre-existing source values + Phase 11 task text + 2026-12 Excel workbook.
+    expect(sources.size).toBe(11);
     for (const id of IMPORTED) {
       expect(sources.has(byId.get(id)!.quelle), id).toBe(true);
     }

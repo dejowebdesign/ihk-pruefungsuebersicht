@@ -29,9 +29,9 @@ import { createApp } from "../src/api/app";
 import { makeRequester } from "./helpers/request";
 
 const TEST_TOKEN = "oral-test-token-do-not-use-in-prod-0123456789abcdef";
-// 377 (Phase 10) + 54 new provided questions = 431. One provided question was
-// an exact duplicate of UmM-23 and was NOT imported a second time.
-const SEED_QUESTION_COUNT = 431;
+// 431 (Phase 11) + 173 reconciled questions from Extrahierte_Pruefungsfragen.xlsx
+// = 604. Exact/content duplicates and duplicate Excel rows were not imported.
+const SEED_QUESTION_COUNT = 604;
 
 let dbPath: string;
 let client: PrismaClient;
@@ -614,7 +614,7 @@ describe("ensureOralPoolSeeded — startup self-bootstrap", () => {
     }
   });
 
-  it("seeds a fresh deploy with 8 themes, the merged theme, and 431 questions", async () => {
+  it("seeds a fresh deploy with 8 themes, the merged theme, and 604 questions", async () => {
     const freshPath = path.join(os.tmpdir(), `ihk-oral-bootstrap-${Date.now()}.db`);
     if (fs.existsSync(freshPath)) fs.unlinkSync(freshPath);
     const env = { ...process.env, DATABASE_URL: `file:${freshPath}` };

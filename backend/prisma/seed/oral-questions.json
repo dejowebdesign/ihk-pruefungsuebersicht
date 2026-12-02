@@ -3877,5 +3877,1562 @@
     "frage": "Welche Rechte und Pflichten haben Beschuldigte?",
     "erw": "• Die Pflicht zu erscheinen\n• Schweigerecht\n• Das Recht auf anwaltlichen Beistand",
     "geprueft": null
+  },
+  {
+    "excelId": "RdOesO-36",
+    "thema": "Recht der oeffentlichen Sicherheit und Ordnung einschliesslich Gewerberecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Was ist befriedetes Besitztum?",
+    "erw": "Ein Grundstück oder Bereich, der durch erkennbare Schutzwehren wie Zaun, Mauer oder Hecke gegen beliebiges Betreten gesichert ist.",
+    "geprueft": null
+  },
+  {
+    "excelId": "RdOesO-37",
+    "thema": "Recht der oeffentlichen Sicherheit und Ordnung einschliesslich Gewerberecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Was versteht man unter dem Hausrecht?",
+    "erw": "Das Hausrecht ist die Befugnis, über den Zutritt und den Aufenthalt in einem räumlich abgegrenzten Bereich zu bestimmen und Regeln für dessen Nutzung festzulegen.",
+    "geprueft": null
+  },
+  {
+    "excelId": "RdOesO-38",
+    "thema": "Recht der oeffentlichen Sicherheit und Ordnung einschliesslich Gewerberecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Welche Bedeutung hat das Hausrecht für Einlasskontrollen?",
+    "erw": "Der Hausrechtsinhaber kann Zutrittsbedingungen festlegen und den Zutritt verweigern. Die Sicherheitskraft darf das Hausrecht nur im wirksam übertragenen Umfang ausüben; Zwang braucht eine eigene Grundlage.",
+    "geprueft": null
+  },
+  {
+    "excelId": "RdOesO-39",
+    "thema": "Recht der oeffentlichen Sicherheit und Ordnung einschliesslich Gewerberecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Welche Befugnisse hat eine private Sicherheitskraft nach § 34a Abs. 5 GewO?",
+    "erw": "Nur Jedermannrechte, vertraglich übertragene Selbsthilferechte und gegebenenfalls gesetzlich übertragene Befugnisse. Die Maßnahme muss erforderlich sein; hoheitliche Polizeibefugnisse entstehen nicht.",
+    "geprueft": null
+  },
+  {
+    "excelId": "RdOesO-40",
+    "thema": "Recht der oeffentlichen Sicherheit und Ordnung einschliesslich Gewerberecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Welche Hauptfunktion haben die Grundrechte gegenüber dem Staat?",
+    "erw": "Sie schützen den Einzelnen vor ungerechtfertigten staatlichen Eingriffen und binden Gesetzgebung, Verwaltung und Rechtsprechung.",
+    "geprueft": null
+  },
+  {
+    "excelId": "RdOesO-41",
+    "thema": "Recht der oeffentlichen Sicherheit und Ordnung einschliesslich Gewerberecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Was ist der Unterschied zwischen einer drohenden und einer gegenwärtigen Gefahr",
+    "erw": "Eine drohende Gefahr bedeutet, dass eine Schädigung bevorsteht. Gegenwärtig ist die Gefahr, wenn der Schaden bereits eintritt oder die Situation sofortiges Handeln erfordert, weil die Schädigung unmittelbar bevorsteht oder jederzeit eintreten kann. Welche Handlung erlaubt ist, richtet sich nach den Voraussetzungen des jeweiligen Notstandsrechts.",
+    "geprueft": null
+  },
+  {
+    "excelId": "RdOesO-42",
+    "thema": "Recht der oeffentlichen Sicherheit und Ordnung einschliesslich Gewerberecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Was ist das Bundesstaatsprinzip?",
+    "erw": "Das Bundesstaatsprinzip bedeutet Föderalismus. Deutschland besteht aus dem Bund und den Ländern. Beide haben eigene staatliche Aufgaben und Zuständigkeiten. Das Grundgesetz verteilt die Befugnisse zwischen ihnen.",
+    "geprueft": null
+  },
+  {
+    "excelId": "RdOesO-43",
+    "thema": "Recht der oeffentlichen Sicherheit und Ordnung einschliesslich Gewerberecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Was bedeutet Demokratie?",
+    "erw": "Demokratie bedeutet, dass die Staatsgewalt vom Volk ausgeht und durch Wahlen, Abstimmungen und die verfassungsmäßigen staatlichen Organe ausgeübt wird. Dazu gehören rechtsstaatliche Grenzen und der Schutz von Grundrechten; nicht bloß die uneingeschränkte Herrschaft einer Mehrheit.",
+    "geprueft": null
+  },
+  {
+    "excelId": "RdOesO-44",
+    "thema": "Recht der oeffentlichen Sicherheit und Ordnung einschliesslich Gewerberecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Darf eine Sicherheitskraft im Einkaufszentrum ohne Einwilligung eine Tasche durchsuchen?",
+    "erw": "Grundsätzlich nein. Eine Kontrolle kann als vorher bekannte Zutrittsbedingung verlangt werden; bei Ablehnung kann der Zutritt verweigert werden. Ein zwangsweises Durchsuchen oder Festhalten braucht eine eigene Rechtsgrundlage.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Gewerberecht-27",
+    "thema": "Recht der oeffentlichen Sicherheit und Ordnung einschliesslich Gewerberecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Warum dürfen Uniformen privater Sicherheitsdienste nicht mit staatlichen Uniformen verwechselt werden?",
+    "erw": "Damit für Dritte erkennbar bleibt, dass keine Behörde und keine hoheitliche Befugnis vorliegt. Dienstkleidung und Abzeichen dürfen nicht zu Verwechslungen führen.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Gewerberecht-28",
+    "thema": "Recht der oeffentlichen Sicherheit und Ordnung einschliesslich Gewerberecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Was ist der Unterschied zwischen Unterrichtung und Sachkundeprüfung nach § 34a GewO?",
+    "erw": "Die Unterrichtung vermittelt Grundkenntnisse. Für besonders konfliktträchtige gesetzlich bezeichnete Tätigkeiten ist eine bestandene Sachkundeprüfung erforderlich.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Gewerberecht-29",
+    "thema": "Recht der oeffentlichen Sicherheit und Ordnung einschliesslich Gewerberecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Was muss eine Wachperson beachten, wenn sie im Dienst eine Schusswaffe führt?",
+    "erw": "Sie darf die Schusswaffe nur mit den erforderlichen waffenrechtlichen Erlaubnissen, bei der tatsächlichen Durchführung des konkreten Auftrags und mit Zustimmung des Gewerbetreibenden führen. Jeder Waffengebrauch ist unverzüglich der zuständigen Polizeidienststelle und dem Gewerbetreibenden anzuzeigen.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Gewerberecht-30",
+    "thema": "Recht der oeffentlichen Sicherheit und Ordnung einschliesslich Gewerberecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Welche Aufgabe hat das Bewacherregister?",
+    "erw": "Es unterstützt die behördliche Prüfung und Registrierung von Bewachungsunternehmen und Wachpersonen, insbesondere von Zuverlässigkeit und Qualifikationsnachweisen.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Gewerberecht-31",
+    "thema": "Recht der oeffentlichen Sicherheit und Ordnung einschliesslich Gewerberecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Welche Ausweispapiere muss eine Wachperson während des Wachdienstes mitführen?",
+    "erw": "Die Wachperson muss den vom Gewerbetreibenden ausgestellten Ausweis zusammen mit dem im Bewacherregister angegebenen Ausweis- oder Identifizierungsdokument mitführen und Beauftragten der Vollzugsbehörden auf Verlangen vorzeigen. Zusätzliche sichtbare Kennzeichnungspflichten richten sich nach § 18 Abs. 3 BewachV.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Gewerberecht-32",
+    "thema": "Recht der oeffentlichen Sicherheit und Ordnung einschliesslich Gewerberecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Nennen Sie zwei Beispiele für Hausrechtsbereiche mit tatsächlich öffentlichem Verkehr.",
+    "erw": "Zum Beispiel die allgemein zugänglichen Bereiche eines Einkaufszentrums oder eines Museums während der Öffnungszeiten. Auch öffentlich zugängliche Rathausbereiche kommen in Betracht. Entscheidend ist die tatsächliche Zugänglichkeit für einen unbestimmten Personenkreis, nicht allein die Gebäudebezeichnung.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Gewerberecht-33",
+    "thema": "Recht der oeffentlichen Sicherheit und Ordnung einschliesslich Gewerberecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Was muss einer Sicherheitskraft vor der Aufnahme der Bewachungstätigkeit ausgehändigt werden?",
+    "erw": "Vor dem ersten Einsatz ein Abdruck der Dienstanweisung gegen Empfangsbescheinigung. Der Gewerbetreibende muss spätestens vor dem ersten Einsatz den vorgeschriebenen Bewacherausweis ausstellen sowie bei kennzeichnungspflichtigen Tätigkeiten ein entsprechendes Namens- oder Kennnummernschild bereitstellen.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Gewerberecht-34",
+    "thema": "Recht der oeffentlichen Sicherheit und Ordnung einschliesslich Gewerberecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Welche Daten der Sicherheitskräfte werden für die Anmeldung im Bewacherregister benötigt?",
+    "erw": "Insbesondere Namen einschließlich Geburts-/früherer Namen, Vornamen, Geschlecht, Geburtsdaten, Staatsangehörigkeiten, Meldeanschrift, Wohnorte der letzten fünf Jahre und Ausweisangaben. Hinzu kommen Angaben zur beabsichtigten Tätigkeit und Qualifikationsnachweise. Bei bereits registrierten Personen gilt das besondere Anmeldeverfahren nach § 16 Abs. 3 BewachV.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Gewerberecht-35",
+    "thema": "Recht der oeffentlichen Sicherheit und Ordnung einschliesslich Gewerberecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Welche Institution führt die Unterrichtung und die Sachkundeprüfung nach § 34a GewO durch?",
+    "erw": "Die Industrie- und Handelskammer (IHK). Ein Vorbereitungskurs bei einem privaten Bildungsträger ist nicht selbst die gesetzliche IHK-Unterrichtung oder die IHK-Sachkundeprüfung. Anerkannte andere Nachweise sind von der Durchführung dieser Verfahren zu unterscheiden.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Gewerberecht-36",
+    "thema": "Recht der oeffentlichen Sicherheit und Ordnung einschliesslich Gewerberecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Wo sind Sicherheitsmitarbeiter tätig?",
+    "erw": "Zum Beispiel im Objekt-/Werkschutz, Empfangs- und Pfortendienst, Revierdienst, Veranstaltungs- und Einzelhandelsschutz oder bei Geld- und Wertdiensten. Welche Aufgabe zulässig ist, hängt von Qualifikation, Auftrag und gesetzlichen Anforderungen ab.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Gewerberecht-37",
+    "thema": "Recht der oeffentlichen Sicherheit und Ordnung einschliesslich Gewerberecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Eine Veranstaltung droht auszufallen. Darf eine noch nicht behördlich freigegebene Wachperson wegen Gefahr im Verzug sofort Bewachungsaufgaben übernehmen?",
+    "erw": "Nein. Ein drohender Veranstaltungsausfall schafft keine Ausnahme. Die Anmeldung im Bewacherregister muss vor der Beschäftigung mit Bewachungsaufgaben erfolgen; die erforderliche behördliche Mitteilung oder elektronische Bestätigung und die zulässigen Einsatzmöglichkeiten müssen vorliegen. Qualifikation und Zuverlässigkeit bleiben erforderlich.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Datenschutz-46",
+    "thema": "Datenschutzrecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Darf eine Wachperson eine Besucherliste mit dem privaten Smartphone fotografieren?",
+    "erw": "Nein, sofern dafür keine ausdrückliche dienstliche Berechtigung und Rechtsgrundlage besteht. Das verletzt regelmäßig Zweckbindung, Vertraulichkeit und Zugriffsschutz.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Datenschutz-47",
+    "thema": "Datenschutzrecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Sind der Name eines Besuchers und das besuchte Unternehmen personenbezogene Daten? Begründen Sie.",
+    "erw": "Ja, wenn die Angaben einer identifizierten oder identifizierbaren natürlichen Person zugeordnet werden können. Das entspricht Art. 4 Nr. 1 DSGVO.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Datenschutz-48",
+    "thema": "Datenschutzrecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Warum dürfen Besucherdaten nicht an unbefugte Personen weitergegeben werden?",
+    "erw": "Weil personenbezogene Daten vor unbefugter Offenlegung und unbefugtem Zugriff geschützt werden müssen. Eine Weitergabe braucht Zuständigkeit, Zweck und Rechtsgrundlage.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Datenschutz-49",
+    "thema": "Datenschutzrecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Warum genügt der Satz 'Das machen wir immer so' nicht als Rechtsgrundlage für eine Datenverarbeitung?",
+    "erw": "Jede Verarbeitung braucht eine Rechtsgrundlage nach Art. 6 DSGVO und muss die Grundsätze des Art. 5 einhalten. Betriebliche Gewohnheit ist keine Rechtsgrundlage.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Datenschutz-50",
+    "thema": "Datenschutzrecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Warum sind Videoaufnahmen in Toiletten oder Umkleideräumen grundsätzlich unzulässig?",
+    "erw": "Dort greift die Überwachung besonders schwer in Intim- und Persönlichkeitsrechte ein; eine rechtmäßige und erforderliche Überwachung ist regelmäßig nicht darstellbar.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Datenschutz-51",
+    "thema": "Datenschutzrecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Was bedeutet Zweckbindung bei Videoaufzeichnungen?",
+    "erw": "Aufnahmen dürfen nur für den festgelegten, rechtmäßigen Zweck verwendet werden. Eine Nutzung für andere Zwecke braucht eine eigene rechtliche Prüfung.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Datenschutz-52",
+    "thema": "Datenschutzrecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Was ist bei einem Auskunftsersuchen einer betroffenen Person zu tun?",
+    "erw": "Das Ersuchen an die zuständige verantwortliche Stelle oder den festgelegten Datenschutzprozess weiterleiten, Identität und Zuständigkeit beachten und nicht eigenmächtig Daten herausgeben oder löschen.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Datenschutz-53",
+    "thema": "Datenschutzrecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Was verlangt der Datenschutzgrundsatz Integrität und Vertraulichkeit?",
+    "erw": "Personenbezogene Daten müssen durch geeignete Maßnahmen vor unbefugter oder unrechtmäßiger Verarbeitung sowie vor Verlust, Zerstörung oder Schädigung geschützt werden.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Datenschutz-54",
+    "thema": "Datenschutzrecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Worin unterscheiden sich Verantwortlicher und Auftragsverarbeiter?",
+    "erw": "Der Verantwortliche entscheidet über Zwecke und Mittel der Verarbeitung. Ein Auftragsverarbeiter verarbeitet Daten nach dokumentierter Weisung für den Verantwortlichen.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Datenschutz-55",
+    "thema": "Datenschutzrecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Ein Anrufer gibt sich als Polizeibeamter aus und verlangt sofort die Besucherliste. Wie reagieren Sie?",
+    "erw": "Daten nicht allein aufgrund des Anrufs herausgeben. Identität, Zuständigkeit und Rechtsgrundlage über einen verlässlichen dienstlichen Weg prüfen, die zuständige verantwortliche Stelle einbeziehen und Anfrage sowie weiteres Vorgehen dokumentieren.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Datenschutz-56",
+    "thema": "Datenschutzrecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Eine Person verlangt sofort die Löschung einer Videoaufnahme. Wie reagieren Sie?",
+    "erw": "Anliegen aufnehmen und an die verantwortliche Datenschutzstelle weiterleiten. Nicht eigenmächtig löschen oder herausgeben; mögliche Aufbewahrungs-, Nachweis- und Betroffenenrechte nach dem geregelten Verfahren prüfen.",
+    "geprueft": null
+  },
+  {
+    "excelId": "BGB-45",
+    "thema": "Buergerliches Gesetzbuch / Jedermannsrechte",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Ein Täter reißt einer als Besitzdiener eingesetzten Wachperson einen Firmenlaptop aus der Hand und flieht. Die Wachperson nimmt sofort die Verfolgung auf. Welche zivilrechtliche Befugnis kommt in Betracht?",
+    "erw": "Besitzkehr bei einer beweglichen Sache nach § 859 Abs. 2 in Verbindung mit § 860 BGB. Sie kommt nur in Betracht, wenn der Täter auf frischer Tat betroffen oder verfolgt wird; Gewalt darf nur im erforderlichen Umfang eingesetzt werden.",
+    "geprueft": null
+  },
+  {
+    "excelId": "BGB-46",
+    "thema": "Buergerliches Gesetzbuch / Jedermannsrechte",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Wann darf ein Besitzdiener Besitzwehr oder Besitzkehr ausüben?",
+    "erw": "Ein Besitzdiener darf für den Besitzherrn verbotene Eigenmacht abwehren. Eine weggenommene bewegliche Sache darf er dem auf frischer Tat betroffenen oder verfolgten Täter wieder abnehmen. Bei einem Grundstück muss die Wiedererlangung sofort nach der Besitzentziehung erfolgen. Gewalt darf nur im erforderlichen Umfang eingesetzt werden.",
+    "geprueft": null
+  },
+  {
+    "excelId": "BGB-47",
+    "thema": "Buergerliches Gesetzbuch / Jedermannsrechte",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Warum reicht das Hausrecht allein nicht für jede körperliche Maßnahme aus?",
+    "erw": "Das Hausrecht erlaubt insbesondere Zutrittsverweigerung und Hausverbot. Körperlicher Zwang, Durchsuchung oder Festhalten benötigen zusätzlich eine tragfähige Rechtsgrundlage und müssen erforderlich sein.",
+    "geprueft": null
+  },
+  {
+    "excelId": "BGB-48",
+    "thema": "Buergerliches Gesetzbuch / Jedermannsrechte",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Was bedeutet fehlerhafter Besitz nach § 858 Abs. 2 BGB?",
+    "erw": "Fehlerhaft ist ein Besitz, der durch verbotene Eigenmacht erlangt wurde.",
+    "geprueft": null
+  },
+  {
+    "excelId": "BGB-49",
+    "thema": "Buergerliches Gesetzbuch / Jedermannsrechte",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Worin unterscheiden sich Vorsatz und Fahrlässigkeit im Zivilrecht?",
+    "erw": "Vorsätzlich handelt, wer den Erfolg wissentlich und willentlich herbeiführt oder billigend in Kauf nimmt. Fahrlässig handelt, wer die im Verkehr erforderliche Sorgfalt außer Acht lässt.",
+    "geprueft": null
+  },
+  {
+    "excelId": "BGB-50",
+    "thema": "Buergerliches Gesetzbuch / Jedermannsrechte",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Was versteht man unter der sog. Gefährdungshaftung?",
+    "erw": "Gefährdungshaftung knüpft an eine gesetzlich zugewiesene besondere Gefahr an und setzt grundsätzlich kein Verschulden voraus. Beispiel: Tierhalterhaftung nach § 833 Satz 1 BGB; die Entlastungsmöglichkeit für bestimmte beruflich genutzte Haustiere nach Satz 2 beachten.",
+    "geprueft": null
+  },
+  {
+    "excelId": "BGB-51",
+    "thema": "Buergerliches Gesetzbuch / Jedermannsrechte",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Welche Rechtsgüter sind notwehrfähig?",
+    "erw": "Grundsätzlich individuelle Rechtsgüter, z. B. Leben, körperliche Unversehrtheit, Freiheit, Eigentum, Besitz oder Ehre. Erforderlich bleibt ein gegenwärtiger rechtswidriger Angriff; nicht jede Kränkung erlaubt körperliche Gewalt.",
+    "geprueft": null
+  },
+  {
+    "excelId": "BGB-52",
+    "thema": "Buergerliches Gesetzbuch / Jedermannsrechte",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Eine Gruppe konsumiert trotz Hausordnung Alkohol im Einkaufszentrum. Wie handeln Sie?",
+    "erw": "Sachlich auf die Hausordnung hinweisen und zum Beenden des Alkoholkonsums auffordern. Bei Weigerung im übertragenen Hausrecht zum Verlassen auffordern und Unterstützung hinzuziehen. Falls erforderlich, die Polizei verständigen. Körperliche Maßnahmen benötigen eine eigene Rechtsgrundlage.",
+    "geprueft": null
+  },
+  {
+    "excelId": "BGB-53",
+    "thema": "Buergerliches Gesetzbuch / Jedermannsrechte",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Sie entdecken ein Kleinkind in einem verschlossenen, stark aufgeheizten Auto. Wie handeln Sie?",
+    "erw": "Sofort Lage und Vitalgefahr beurteilen, 112 rufen, Fahrzeughalter suchen lassen und die schnellste geeignete Rettung veranlassen. Bei gegenwärtiger erheblicher Gefahr darf als letztes Mittel eine Scheibe möglichst schadensarm geöffnet werden; anschließend Erste Hilfe, Übergabe und Dokumentation.",
+    "geprueft": null
+  },
+  {
+    "excelId": "StGB-105",
+    "thema": "Straf- und Verfahrensrecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Gelten die Straftatbestände der falschen uneidlichen Aussage und des Meineids schon bei jeder falschen Angabe gegenüber der Polizei?",
+    "erw": "Nein. §§ 153 und 154 StGB setzen eine Aussage vor Gericht oder einer anderen zur eidlichen Vernehmung zuständigen Stelle voraus.",
+    "geprueft": null
+  },
+  {
+    "excelId": "StGB-106",
+    "thema": "Straf- und Verfahrensrecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Was bedeutet 'auf frischer Tat betroffen oder verfolgt' bei § 127 Abs. 1 StPO?",
+    "erw": "Die Person wird während der Tat oder unmittelbar danach am Tatort angetroffen oder aufgrund des unmittelbaren Tatgeschehens verfolgt. Zusätzlich muss Fluchtverdacht bestehen oder die Identität darf nicht sofort feststellbar sein.",
+    "geprueft": null
+  },
+  {
+    "excelId": "StGB-107",
+    "thema": "Straf- und Verfahrensrecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Was bedeutet der Grundsatz 'Keine Strafe ohne Gesetz'?",
+    "erw": "Eine Tat kann nur bestraft werden, wenn ihre Strafbarkeit gesetzlich bestimmt war, bevor die Tat begangen wurde.",
+    "geprueft": null
+  },
+  {
+    "excelId": "StGB-108",
+    "thema": "Straf- und Verfahrensrecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Welche Voraussetzungen hat die vorläufige Festnahme nach § 127 Abs. 1 StPO?",
+    "erw": "Die Person wird auf frischer Tat betroffen oder verfolgt und es besteht Fluchtverdacht oder ihre Identität kann nicht sofort festgestellt werden. Die Maßnahme muss erforderlich sein.",
+    "geprueft": null
+  },
+  {
+    "excelId": "StGB-109",
+    "thema": "Straf- und Verfahrensrecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Welche zusätzliche Prüfung verlangt § 240 Abs. 2 StGB bei Nötigung?",
+    "erw": "Die Anwendung von Gewalt oder die Drohung mit dem Übel muss zu dem angestrebten Zweck als verwerflich anzusehen sein.",
+    "geprueft": null
+  },
+  {
+    "excelId": "StGB-110",
+    "thema": "Straf- und Verfahrensrecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Wie handelt eine Wachperson bei einem Fund mutmaßlich illegaler Betäubungsmittel?",
+    "erw": "Fund nicht konsumieren, weitergeben oder unnötig berühren. Fundort sichern, Polizei und zuständige betriebliche Stelle nach Dienstanweisung informieren und Beobachtungen sowie Übergabe sachlich dokumentieren. Ob eine Straftat vorliegt, klären die zuständigen Behörden.",
+    "geprueft": null
+  },
+  {
+    "excelId": "StGB-111",
+    "thema": "Straf- und Verfahrensrecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Worin unterscheiden sich Diebstahl und Unterschlagung?",
+    "erw": "Diebstahl setzt die Wegnahme einer fremden beweglichen Sache voraus. Bei Unterschlagung genügt die rechtswidrige Zueignung; eine Wegnahme ist nicht erforderlich.",
+    "geprueft": null
+  },
+  {
+    "excelId": "StGB-112",
+    "thema": "Straf- und Verfahrensrecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Worin unterscheiden sich objektiver und subjektiver Tatbestand?",
+    "erw": "Der objektive Tatbestand umfasst die äußerlich feststellbaren Merkmale der Tat. Der subjektive Tatbestand betrifft insbesondere Vorsatz und weitere innere Merkmale des Täters.",
+    "geprueft": null
+  },
+  {
+    "excelId": "StGB-113",
+    "thema": "Straf- und Verfahrensrecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Worin unterscheiden sich Raub und räuberischer Diebstahl?",
+    "erw": "Beim Raub setzt der Täter Gewalt gegen eine Person oder Drohungen mit gegenwärtiger Gefahr für Leib oder Leben ein, um einem anderen eine fremde bewegliche Sache wegzunehmen und sie sich oder einem Dritten rechtswidrig zuzueignen.\nBeim räuberischen Diebstahl hat der Täter die Sache bereits gestohlen. Wird er dabei auf frischer Tat betroffen, setzt er Gewalt gegen eine Person oder Drohungen mit gegenwärtiger Gefahr für Leib oder Leben ein, um sich im Besitz der gestohlenen Sache zu halten.\nDer entscheidende Unterschied: Beim Raub dienen diese Mittel der Wegnahme, beim räuberischen Diebstahl der Sicherung der gestohlenen Sache.",
+    "geprueft": null
+  },
+  {
+    "excelId": "StGB-114",
+    "thema": "Straf- und Verfahrensrecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Erkläre mir den Unterschied zwischen Rechtfertigungsgrund und Entschuldigungsgrund!",
+    "erw": "Ein Rechtfertigungsgrund lässt die Rechtswidrigkeit einer an sich tatbestandsmäßigen Handlung entfallen, z. B. Notwehr. Bei einem Entschuldigungsgrund bleibt die Handlung rechtswidrig, der Täter handelt aber ohne Schuld bzw. wird entschuldigt, z. B. unter den Voraussetzungen des § 35 StGB.",
+    "geprueft": null
+  },
+  {
+    "excelId": "StGB-115",
+    "thema": "Straf- und Verfahrensrecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Bist du als Sicherheitsmitarbeiter immer dazu verpflichtet, einen Täter nach einer Straftat vorläufig festzunehmen?",
+    "erw": "Nein. § 127 Abs. 1 StPO verleiht eine Befugnis, keine allgemeine Festnahmepflicht. Andere Pflichten, etwa zum Schutz von Menschen, können im konkreten Fall bestehen; Eigensicherung und die gesetzlichen Grenzen bleiben maßgeblich.",
+    "geprueft": null
+  },
+  {
+    "excelId": "StGB-116",
+    "thema": "Straf- und Verfahrensrecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Was ist Diebstahl geringwertiger Güter?",
+    "erw": "Gemeint ist Diebstahl einer geringwertigen Sache. § 248a StGB regelt insbesondere die Verfolgung grundsätzlich auf Strafantrag; bei besonderem öffentlichen Interesse kann von Amts wegen eingeschritten werden. Das Gesetz selbst nennt keine feste Eurogrenze für die Geringwertigkeit.",
+    "geprueft": null
+  },
+  {
+    "excelId": "StGB-117",
+    "thema": "Straf- und Verfahrensrecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Was können Schuldausschließungsgründe sein?",
+    "erw": "Zum Beispiel Alter unter 14 Jahren (§ 19 StGB), eine die Einsichts-/Steuerungsfähigkeit ausschließende Störung (§ 20 StGB) oder ein unvermeidbarer Verbotsirrtum (§ 17 StGB). Entschuldigungsgründe wie §§ 33, 35 getrennt einordnen. Alkohol oder eine Diagnose führen nicht automatisch zur Schuldunfähigkeit.",
+    "geprueft": null
+  },
+  {
+    "excelId": "StGB-118",
+    "thema": "Straf- und Verfahrensrecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Ein Gast schiebt eine Wachperson weg und will fliehen. Welche Rechtsgrundlagen sind getrennt zu prüfen?",
+    "erw": "§ 127 Abs. 1 StPO für ein Festhalten wegen frischer Tat und Festnahmegrund; Notwehr nach § 32 StGB beziehungsweise § 227 BGB gegen einen gegenwärtigen rechtswidrigen Angriff. Jede Maßnahme nur soweit erforderlich.",
+    "geprueft": null
+  },
+  {
+    "excelId": "StGB-119",
+    "thema": "Straf- und Verfahrensrecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Nach einem Zwischenfall soll die Wachperson einen schriftlichen Bericht erstellen. Welche Regeln sind dabei zu beachten?",
+    "erw": "Der Bericht muss zeitnah, wahrheitsgemäß, sachlich und nachvollziehbar sein. Eigene Wahrnehmungen sind von Aussagen Dritter und Schlussfolgerungen zu trennen. Zeitpunkt, Ort, Beteiligte, wesentliche Beobachtungen und getroffene Maßnahmen sind festzuhalten; nachträgliche Änderungen müssen erkennbar bleiben.",
+    "geprueft": null
+  },
+  {
+    "excelId": "StGB-120",
+    "thema": "Straf- und Verfahrensrecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Sie beobachten zwei Personen beim Besprühen einer Marktaußenwand. Wie handeln Sie?",
+    "erw": "Einsatzleitung informieren, Eigenschutz beachten, die Handlung klar stoppen, Täterbeschreibung und Beweise sichern und Polizei rufen. Festhalten nur, wenn die Voraussetzungen des § 127 Abs. 1 StPO vorliegen und es erforderlich ist; anschließend dokumentieren.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UmW-61",
+    "thema": "Umgang mit Waffen",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Darf ein Bewachungsunternehmen einer Wachperson eine Schusswaffe ohne vorherige behördliche Zustimmung überlassen?",
+    "erw": "Nein. Das Überlassen an Beschäftigte setzt die waffenrechtliche Berechtigung und die vorherige Zustimmung der zuständigen Behörde nach § 28 Abs. 3 WaffG voraus.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UmW-62",
+    "thema": "Umgang mit Waffen",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Darf ein Schlagstock allein deshalb mitgeführt werden, weil er zur Dienstausrüstung gehört?",
+    "erw": "Nein. Zuerst sind waffenrechtliche Einordnung und Führungsverbote zu prüfen. Zusätzlich müssen Dienstanweisung, Auftrag und eine konkrete zulässige Verwendung beachtet werden.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UmW-63",
+    "thema": "Umgang mit Waffen",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Ersetzt die Sachkundeprüfung nach § 34a GewO die waffenrechtliche Sachkunde?",
+    "erw": "Nein. Die waffenrechtliche Sachkunde nach § 7 WaffG ist eine eigenständige Voraussetzung.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UmW-64",
+    "thema": "Umgang mit Waffen",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Wann kann ein Bewachungsunternehmen ein waffenrechtliches Bedürfnis nach § 28 WaffG nachweisen?",
+    "erw": "Wenn glaubhaft gemacht wird, dass Bewachungsaufträge wahrgenommen werden oder werden sollen, bei denen aus Gründen der Sicherung einer gefährdeten Person oder eines gefährdeten Objekts Schusswaffen erforderlich sind.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UmW-65",
+    "thema": "Umgang mit Waffen",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Was ist beim Auffinden einer Schusswaffe zu tun?",
+    "erw": "Nicht unnötig berühren oder manipulieren, Gefahrenbereich sichern, Polizei und betriebliche Meldestelle informieren und Fundumstände sowie Übergabe dokumentieren.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UmW-66",
+    "thema": "Umgang mit Waffen",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Was ist beim Verlust einer Schusswaffe oder Erlaubnisurkunde zu tun?",
+    "erw": "Der Verlust ist unverzüglich der zuständigen Behörde anzuzeigen; im Bewachungsdienst sind zusätzlich Arbeitgeber und betriebliche Meldestellen nach Dienstanweisung zu informieren.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UmW-67",
+    "thema": "Umgang mit Waffen",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Welche Bedeutung hat das PTB-Zeichen im Kreis bei Schreckschuss-, Reizstoff- und Signalwaffen?",
+    "erw": "Es kennzeichnet in Deutschland zugelassene SRS-Waffen. Für ihr Führen ist grundsätzlich ein Kleiner Waffenschein erforderlich; Erwerb und Besitz sind für Volljährige grundsätzlich erlaubnisfrei.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UmW-68",
+    "thema": "Umgang mit Waffen",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Welche Dokumente muss eine Wachperson beim Führen einer erlaubnispflichtigen Schusswaffe grundsätzlich mitführen?",
+    "erw": "Personalausweis oder Pass sowie die für Erwerb beziehungsweise Führen erforderlichen Erlaubnisdokumente. Bei einer vorübergehenden Berechtigung nach § 28 Abs. 4 WaffG ist zusätzlich der gesetzlich vorgesehene Überlassungsbeleg mitzuführen.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UmW-69",
+    "thema": "Umgang mit Waffen",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Worin unterscheiden sich Waffenbesitzkarte, Waffenschein und Kleiner Waffenschein?",
+    "erw": "Die Waffenbesitzkarte betrifft grundsätzlich Erwerb und Besitz erlaubnispflichtiger Schusswaffen. Der Waffenschein erlaubt das Führen erlaubnispflichtiger Schusswaffen. Der Kleine Waffenschein betrifft das Führen bestimmter Schreckschuss-, Reizstoff- und Signalwaffen mit PTB-Zeichen.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UmW-70",
+    "thema": "Umgang mit Waffen",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Was sind SRS Waffen?",
+    "erw": "SRS steht für Schreckschuss-, Reizstoff- und Signalwaffen. Sie dienen dem Verschießen von Kartuschen-, Reizstoff- bzw. pyrotechnischer Munition nach der gesetzlichen Bauart. PTB-Zulassung und kleiner Waffenschein betreffen unterschiedliche Fragen; die Waffen sind nicht harmlos.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UmW-71",
+    "thema": "Umgang mit Waffen",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Ein bewaffneter Kollege möchte seine Dienstwaffe während der Pause einer nicht waffenrechtlich berechtigten Wachperson übergeben. Wie reagieren Sie?",
+    "erw": "Die Übergabe ablehnen. Eine Dienstwaffe darf nur im gesetzlich und betrieblich zulässigen Rahmen an berechtigte Personen überlassen werden. Der Kollege muss die vorgegebene sichere Verwahrung veranlassen und die zuständige Stelle einbeziehen.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UVV-12",
+    "thema": "Unfallverhuetungsvorschriften",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Darf eine erkennbar berauschte Wachperson eingesetzt werden?",
+    "erw": "Nein. Bei Dienstantritt muss Nüchternheit gegeben sein. Alkohol und andere berauschende Mittel sind während der Dienstzeit und für einen angemessenen Zeitraum vor dem Einsatz verboten. Eine erkennbar berauschte Person darf den Wachdienst nicht aufnehmen.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UVV-13",
+    "thema": "Unfallverhuetungsvorschriften",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Darf eine Wachperson allein einen unbeleuchteten Keller betreten, wenn dort eine unbekannte Gefahr vermutet wird?",
+    "erw": "Nicht ohne Prüfung der Gefährdung und der vorgesehenen Schutzmaßnahmen. Auftrag, Beleuchtung, Kommunikation, Unterstützung und Meldeweg müssen geklärt sein.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UVV-14",
+    "thema": "Unfallverhuetungsvorschriften",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Darf eine Wachperson während des Dienstes beliebige Nebentätigkeiten ausführen?",
+    "erw": "Nein. Nebentätigkeiten dürfen die sichere Erfüllung der Wachaufgabe nicht beeinträchtigen und sind nur im betrieblich zugelassenen Umfang zulässig.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UVV-15",
+    "thema": "Unfallverhuetungsvorschriften",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Wann muss eine Wachperson in ein neues Objekt und seine Gefahren eingewiesen werden?",
+    "erw": "Die Einweisung muss vor dem ersten selbständigen Einsatz erfolgen. Sie umfasst das Objekt und seine besonderen Gefahren und muss die tatsächlichen Einsatzzeiten berücksichtigen. Bei Nachtdienst gehören deshalb auch die Bedingungen bei Dunkelheit dazu. Bei wesentlichen Änderungen ist erneut einzuweisen.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UVV-16",
+    "thema": "Unfallverhuetungsvorschriften",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Wann müssen Beschäftigte unterwiesen werden?",
+    "erw": "Vor Aufnahme der Tätigkeit, danach mindestens jährlich sowie zusätzlich bei besonderen Anlässen oder Veränderungen. Die Unterweisung muss auf Tätigkeit und Gefährdung abgestimmt sein.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UVV-17",
+    "thema": "Unfallverhuetungsvorschriften",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Warum muss eine Wachperson die für den Einsatz festgelegten Schutzmaßnahmen beachten?",
+    "erw": "Die Maßnahmen beruhen auf den ermittelten Gefährdungen des Einsatzes und sollen Unfälle und Gesundheitsschäden verhindern. Bei unklaren oder neuen Gefahren ist die zuständige Stelle zu informieren; die Wachperson legt Schutzmaßnahmen nicht eigenmächtig außer Kraft.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UVV-18",
+    "thema": "Unfallverhuetungsvorschriften",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Was ist beim Einsatz eines Diensthundes im Bewachungsdienst grundlegend zu beachten?",
+    "erw": "Grundsätzlich dürfen nur geprüfte, geeignete Diensthunde mit befähigten und unterwiesenen Hundeführern eingesetzt werden. Der Hund muss sicher beherrscht werden. Ungeprüfte Hunde dürfen ausnahmsweise für Wahrnehmungs- und Meldeaufgaben eingesetzt werden, wenn der Führer sie unter Kontrolle hat.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UVV-19",
+    "thema": "Unfallverhuetungsvorschriften",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Was muss eine Wachperson nach einer Erste-Hilfe-Leistung im Betrieb tun?",
+    "erw": "Sie muss die zuständige betriebliche Stelle informieren und dafür sorgen, dass die Hilfeleistung nach dem vorgesehenen Verfahren dokumentiert wird. Bei Bedarf sind Rettungsdienst oder ärztliche Hilfe zu veranlassen.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UVV-20",
+    "thema": "Unfallverhuetungsvorschriften",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Welche Anforderungen gelten für Arbeitsmittel und persönliche Schutzausrüstung?",
+    "erw": "Sie müssen geeignet, funktionsfähig, geprüft und entsprechend Gefährdungsbeurteilung sowie Unterweisung verwendet werden.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UVV-21",
+    "thema": "Unfallverhuetungsvorschriften",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Welche DGUV-Vorschriften sind für Wach- und Sicherungsdienste besonders wichtig?",
+    "erw": "Vor allem DGUV Vorschrift 1 'Grundsätze der Prävention' und DGUV Vorschrift 23 'Wach- und Sicherungsdienste'. Je nach Tätigkeit können weitere Regeln gelten.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UVV-22",
+    "thema": "Unfallverhuetungsvorschriften",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Welche grundlegende Ausrüstung muss für einen Wachdienst geeignet bereitgestellt werden?",
+    "erw": "Die Ausrüstung muss zum Auftrag und zu den Gefahren passen. Dazu gehören insbesondere geeignetes Schuhwerk, erforderliche Arbeits- und Meldemittel sowie gegebenenfalls persönliche Schutzausrüstung. Bei Dunkelheit ist eine leistungsfähige Handleuchte erforderlich. Die Ausrüstung muss funktionsfähig sein; die Wachperson muss ihre Handhabung kennen.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UVV-23",
+    "thema": "Unfallverhuetungsvorschriften",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Welche Pflichten haben Beschäftigte beim Gebrauch persönlicher Schutzausrüstung?",
+    "erw": "Sie müssen die bereitgestellte Schutzausrüstung bestimmungsgemäß benutzen, vor Gebrauch auf erkennbare Mängel prüfen und Mängel unverzüglich melden.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UVV-24",
+    "thema": "Unfallverhuetungsvorschriften",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Welche Punkte sind bei der Objektübernahme besonders zu klären?",
+    "erw": "Auftrag und Zuständigkeiten, besondere Gefahren, Melde- und Alarmwege, Schlüssel und Zugänge, technische Einrichtungen sowie erforderliche Schutzmaßnahmen.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UVV-25",
+    "thema": "Unfallverhuetungsvorschriften",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Welche Schutzmaßnahmen können bei gefährlicher Alleinarbeit erforderlich sein?",
+    "erw": "Der Unternehmer muss anhand der Gefährdungsbeurteilung festlegen, ob Alleinarbeit zulässig ist. Bei besonderen Gefahren muss eine zuverlässige Überwachung mit rechtzeitiger Hilfe im Notfall sichergestellt sein. Dazu können beispielsweise eine geeignete Personen-Notsignal-Anlage und festgelegte Alarm- und Rettungsabläufe erforderlich sein. Ein Telefon allein reicht nicht automatisch aus.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UVV-26",
+    "thema": "Unfallverhuetungsvorschriften",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Welchen Zweck haben Sicherheits- und Gesundheitsschutzkennzeichnungen?",
+    "erw": "Sie warnen vor Gefahren, verbieten oder gebieten bestimmte Handlungen und kennzeichnen Rettungs-, Erste-Hilfe- oder Brandschutzeinrichtungen.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UVV-27",
+    "thema": "Unfallverhuetungsvorschriften",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Wie ist bei einer besonderen Gefahr vorzugehen, die nicht in der Dienstanweisung geregelt ist?",
+    "erw": "Eigenschutz wahren, Tätigkeit nicht unkontrolliert fortsetzen, zuständige Stelle informieren und weitere Anweisungen beziehungsweise geeignete Hilfe abwarten.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UVV-28",
+    "thema": "Unfallverhuetungsvorschriften",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Wofür steht die Abkürzung DGUV?",
+    "erw": "Deutsche Gesetzliche Unfallversicherung. Sie ist der Spitzenverband der gewerblichen Berufsgenossenschaften und Unfallkassen.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UVV-29",
+    "thema": "Unfallverhuetungsvorschriften",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Wie sieht ein Gebotszeichen aus?",
+    "erw": "Rund, mit blauem Hintergrund und weißem Sicherheitsbildzeichen, z. B. „Augenschutz benutzen“. Es schreibt ein bestimmtes Verhalten vor.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UVV-30",
+    "thema": "Unfallverhuetungsvorschriften",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Für welche Hindernisse und Gefahrstellen benutzt man das gelb-schwarze Flatterband?",
+    "erw": "Gelb-schwarze Streifen kennzeichnen insbesondere dauerhafte Hindernisse bzw. Gefahrstellen, etwa Anstoß-, Quetsch- oder Absturzgefahren. Das Flatterband allein ist keine ausreichende technische Absicherung einer gefährlichen Stelle.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UVV-31",
+    "thema": "Unfallverhuetungsvorschriften",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Was steht in einer Dienstanweisung nach der UVV?",
+    "erw": "Sie muss sicheres Verhalten bei Wach- und Sicherungsaufgaben einschließlich Meldung von Mängeln und besonderen Gefahren regeln. Vor Aufnahme der Tätigkeit und regelmäßig unterweisen; sicherheitsgerechtes Verhalten prüfen. Auftraggeberweisungen dürfen dem Sicherungsauftrag nicht entgegenstehen.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UVV-32",
+    "thema": "Unfallverhuetungsvorschriften",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Wie sieht ein Rettungszeichen aus?",
+    "erw": "Quadratisch oder rechteckig, grüner Hintergrund mit weißem Bildzeichen. Es zeigt z. B. Flucht-/Rettungsweg, Notausgang oder Erste-Hilfe-Einrichtung an.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UVV-33",
+    "thema": "Unfallverhuetungsvorschriften",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Wie dürfen Diensthunde transportiert werden?",
+    "erw": "In einem Kraftfahrzeug mit Abtrennung zwischen Hundetransportraum und Fahrgastbereich. Bei mehreren Hunden muss eine Trennung möglich sein und erfolgen, wenn ihr Verhalten einen gemeinsamen Transport nicht zulässt. Zusätzlich sichere und tierschutzgerechte Unterbringung beachten.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UVV-34",
+    "thema": "Unfallverhuetungsvorschriften",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Wie sieht ein Verbotszeichen aus?",
+    "erw": "Rund, weißer Grund, schwarzes Bildzeichen, roter Rand und roter Schrägbalken. Es untersagt ein Verhalten, durch das eine Gefahr entstehen kann, z. B. Rauchen.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UVV-35",
+    "thema": "Unfallverhuetungsvorschriften",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Was ist ein Durchgangsarzt?",
+    "erw": "Ein von der gesetzlichen Unfallversicherung besonders beteiligter, unfallmedizinisch qualifizierter Arzt, der nach Arbeits-/Wegeunfällen Art und weiteren Weg der Heilbehandlung entscheidet und den Verlauf betreut bzw. überwacht. Er ist nicht einfach ein beliebiger Hausarzt.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UVV-36",
+    "thema": "Unfallverhuetungsvorschriften",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Ein Kollege stürzt beim Rundgang und verletzt sich erkennbar am Arm. Welche Schritte sind erforderlich?",
+    "erw": "Eigenschutz und Unfallstelle sichern, Erste Hilfe leisten, Rettungsdienst und Einsatzleitung informieren, Rettungskräfte einweisen und den Arbeitsunfall nach dem betrieblichen Verfahren dokumentieren.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UVV-37",
+    "thema": "Unfallverhuetungsvorschriften",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Eine allein arbeitende Wachperson reagiert nicht auf die Wächterkontrolle. Welche Maßnahmen folgen?",
+    "erw": "Vorgegebenen Eskalationsplan auslösen, Kontaktversuche und PNA/Ortungsinformationen nutzen, geeignete Hilfe entsenden, keine unkoordinierte Eigengefährdung und Ablauf dokumentieren.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UVV-38",
+    "thema": "Unfallverhuetungsvorschriften",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "In einem Supermarkt ist ein Glas zerbrochen und Flüssigkeit liegt im Gang. Was tun Sie?",
+    "erw": "Bereich sofort absichern, Kunden warnen beziehungsweise umleiten, zuständiges Personal zur fachgerechten Beseitigung informieren, Verletzte versorgen und den Vorfall nach Vorgabe melden.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UmM-53",
+    "thema": "Umgang mit Menschen / Deeskalation",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Darf eine Wachperson bei psychisch auffälligem Verhalten eine Diagnose stellen?",
+    "erw": "Nein. Sie beschreibt beobachtbares Verhalten, beurteilt konkrete Gefahren, kommuniziert ruhig und zieht bei Bedarf medizinische oder polizeiliche Hilfe hinzu.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UmM-54",
+    "thema": "Umgang mit Menschen / Deeskalation",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Ein aggressiver Gast filmt die Wachperson. Darf das Smartphone weggenommen oder die Aufnahme erzwungen gelöscht werden?",
+    "erw": "Nicht allein wegen des Filmens. Wegnahme oder erzwungenes Löschen brauchen eine eigene Rechtsgrundlage. Vorrang haben Abstand, klare Ansprache, Hausrecht im zulässigen Umfang und gegebenenfalls Polizei.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UmM-55",
+    "thema": "Umgang mit Menschen / Deeskalation",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Nennen Sie frühe Warnzeichen einer möglichen Eskalation.",
+    "erw": "Zum Beispiel zunehmende Lautstärke, Drohungen, starke motorische Unruhe, Fixieren, Distanzunterschreitung oder plötzliche Verhaltensänderungen. Einzelzeichen beweisen noch keine Gewaltabsicht.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UmM-56",
+    "thema": "Umgang mit Menschen / Deeskalation",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Warum müssen Wahrnehmung und Bewertung getrennt werden?",
+    "erw": "Beobachtbare Tatsachen sind von Annahmen und Vorurteilen zu unterscheiden. Das verhindert vorschnelle Eskalation und verbessert nachvollziehbare Entscheidungen.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UmM-57",
+    "thema": "Umgang mit Menschen / Deeskalation",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Was bedeutet interkulturelle Kompetenz im Bewachungsdienst?",
+    "erw": "Menschen respektvoll und ohne vorschnelle Zuschreibungen zu begegnen, kulturelle Unterschiede mitzudenken, verständlich zu kommunizieren und zugleich klare, gleiche Regeln durchzusetzen.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UmM-58",
+    "thema": "Umgang mit Menschen / Deeskalation",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Was ist ein Kompromiss?",
+    "erw": "Eine Vereinbarung, bei der alle Seiten von ihren Ausgangsforderungen abweichen, um eine für sie tragbare Lösung zu erreichen.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UmM-59",
+    "thema": "Umgang mit Menschen / Deeskalation",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Welche Faktoren können die Wahrnehmung einer Situation beeinflussen?",
+    "erw": "Zum Beispiel Erfahrungen, Erwartungen, Gefühle, Stress, Müdigkeit, Interessen, Vorurteile und die aktuelle Umgebung.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UmM-60",
+    "thema": "Umgang mit Menschen / Deeskalation",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Welche Gefahren können sich in Gruppen oder Menschenmengen entwickeln?",
+    "erw": "Druck, Stau, Engstellen, Nachahmung, Gerüchte und sich verstärkende Dynamiken. Frühzeitige Information, Besucherlenkung und freie Rettungswege sind wichtig.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UmM-61",
+    "thema": "Umgang mit Menschen / Deeskalation",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Welche Verhaltensweisen sollte eine Wachperson in einem angespannten Gespräch vermeiden?",
+    "erw": "Provokationen, Beleidigungen, Drohgebärden, unnötiges Berühren, Anschreien, vorschnelle Unterstellungen und ein bedrängendes Unterschreiten der Distanz.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UmM-62",
+    "thema": "Umgang mit Menschen / Deeskalation",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Wie ist mit besonders schutzbedürftigen Personen umzugehen?",
+    "erw": "Respektvoll, diskriminierungsfrei und an den konkreten Kommunikations- oder Unterstützungsbedarf angepasst. Schutz, Selbstbestimmung und Barrieren sind zu berücksichtigen.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UmM-63",
+    "thema": "Umgang mit Menschen / Deeskalation",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Wie unterstützt eine geeignete Positionierung die Deeskalation?",
+    "erw": "Ausreichend Abstand, freie Rückzugsmöglichkeit, keine unnötige Konfrontationshaltung und Aufmerksamkeit für Flucht- und Rettungswege erhöhen Sicherheit und Gesprächsbereitschaft.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UmM-64",
+    "thema": "Umgang mit Menschen / Deeskalation",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Wie wird das Verhalten eines Menschen gesteuert?",
+    "erw": "Verhalten entsteht aus dem Zusammenwirken von Wahrnehmung und Denken, Gefühlen, körperlichen Zuständen, Motiven, Erfahrungen und der aktuellen Situation. Aus einem einzelnen sichtbaren Verhalten lässt sich die innere Ursache nicht sicher ableiten.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UmM-65",
+    "thema": "Umgang mit Menschen / Deeskalation",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Was sind Motive?",
+    "erw": "Motive sind Beweggründe für menschliches Verhalten, zum Beispiel das Streben nach Sicherheit, Anerkennung oder Zugehörigkeit. Welche Handlung daraus entsteht, hängt auch von der jeweiligen Situation ab.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UmM-66",
+    "thema": "Umgang mit Menschen / Deeskalation",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Welche Regeln sollten beim Umgang mit Senioren beachtet werden?",
+    "erw": "Respektvoll und erwachsenengerecht ansprechen, genügend Zeit geben, verständlich sprechen und bei Bedarf nachfragen oder Unterstützung anbieten. Nicht pauschal Schwerhörigkeit, Hilflosigkeit oder Verwirrtheit unterstellen; individuelle Wünsche und Selbstbestimmung beachten.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UmM-67",
+    "thema": "Umgang mit Menschen / Deeskalation",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Welche Maßnahmen sollten bei einer Großveranstaltung getroffen werden, um den Ausbruch einer Panik zu verhindern?",
+    "erw": "Besucherzahlen und Personendichte überwachen, Engstellen vermeiden, Flucht-/Rettungswege freihalten, Personal einweisen, klare Kommunikation und abgestimmte Notfallabläufe sicherstellen. Sicherheitsbedingte Personenbewegungen sind nicht automatisch „Massenpanik“; frühzeitig an die Einsatzleitung melden.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UmM-68",
+    "thema": "Umgang mit Menschen / Deeskalation",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Warum verhält sich ein Mensch in einer Gruppe oder Menge anders, als er es als Einzelperson tun würde?",
+    "erw": "Gruppennormen, Zugehörigkeit, Rollen und sozialer Einfluss können Wahrnehmung und Verhalten verändern. Menschen können sich stärker an anderen orientieren oder sich gegenseitig unterstützen; eine Gruppe macht Einzelne nicht automatisch aggressiv oder irrational.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UmM-69",
+    "thema": "Umgang mit Menschen / Deeskalation",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Wie kann Menschenkenntnis erworben werden?",
+    "erw": "Durch aufmerksame Beobachtung, Gespräch, Erfahrung, Rückmeldung und bewusste Reflexion eigener Fehleinschätzungen. Vermutungen mit Tatsachen abgleichen; äußeres Erscheinungsbild oder Gruppenzugehörigkeit erlauben keine sichere Charakterdiagnose.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UmM-70",
+    "thema": "Umgang mit Menschen / Deeskalation",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Welche Grundsätze sind beim Umgang mit Drogenabhängigen zu beachten?",
+    "erw": "Respektvoll und ohne Stigmatisierung ansprechen, Abstand und Eigenschutz beachten, klare kurze Aussagen und sichere Grenzen. Aus vermuteter Abhängigkeit nicht auf Gefährlichkeit schließen. Bei akuter Intoxikation oder medizinischem Notfall Hilfe veranlassen; keine unbegründeten Zwangsmaßnahmen.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UmM-71",
+    "thema": "Umgang mit Menschen / Deeskalation",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Was sind Bedürfnisse?",
+    "erw": "Bedürfnisse sind erlebte Mangel- bzw. Wunschzustände, deren Befriedigung angestrebt wird, z. B. Nahrung, Sicherheit, Zugehörigkeit oder Anerkennung. Sie können Verhalten motivieren; Art und Bedeutung unterscheiden sich individuell und situativ.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UmM-72",
+    "thema": "Umgang mit Menschen / Deeskalation",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Welche altersbedingten Auffälligkeiten können bei Senioren auftreten?",
+    "erw": "Möglich sind z. B. nachlassendes Hör-/Sehvermögen, langsamere Bewegungen oder Reaktionen und im Einzelfall Orientierungsprobleme. Nicht jeder ältere Mensch ist betroffen. Individuell unterstützen, Zeit lassen und akute Auffälligkeiten nicht pauschal als normales Alter abtun.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UmM-73",
+    "thema": "Umgang mit Menschen / Deeskalation",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Auf einer Tanzfläche entsteht eine Schlägerei mit mehreren Beteiligten. Welche Maßnahmen haben Vorrang?",
+    "erw": "Kollegen, Polizei und bei Bedarf Rettungsdienst alarmieren, Unbeteiligte schützen, Eigenschutz wahren, Beteiligte nur bei vertretbarem Risiko trennen, Erste Hilfe leisten, Beweise und Zeugen sichern und den Vorgang dokumentieren.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UmM-74",
+    "thema": "Umgang mit Menschen / Deeskalation",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Eine abgewiesene Gruppe vor der Diskothek wird laut und aggressiv. Wie reagieren Sie?",
+    "erw": "Abstand und Rückzugsweg sichern, Kollegen und bei konkreter Gefahr Polizei anfordern, ruhig und bestimmt kommunizieren, nicht provozieren und körperlich nur auf tragfähiger Rechtsgrundlage sowie erforderlich handeln.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UmM-75",
+    "thema": "Umgang mit Menschen / Deeskalation",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Eine Diskothek hat ihre zulässige Besucherzahl erreicht, vor dem Eingang wartet eine größere Gruppe. Wie handeln Sie?",
+    "erw": "Keinen weiteren Einlass gewähren, Kapazität mit Innenbereich abstimmen, ruhig und nachvollziehbar erklären, keine willkürlichen Ausnahmen machen und gegebenenfalls ein geregeltes 'einer raus – einer rein' umsetzen.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UmM-76",
+    "thema": "Umgang mit Menschen / Deeskalation",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Eine stark alkoholisierte Person blockiert einen Rettungsweg. Wie verbinden Sie Kommunikation und Sicherheit?",
+    "erw": "Ruhig und klar ansprechen, Abstand und Unterstützung sicherstellen, eine konkrete Handlungsaufforderung geben, Rettungsweg freihalten und bei Gesundheits- oder Gewaltgefahr Rettungsdienst beziehungsweise Polizei hinzuziehen.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UmM-77",
+    "thema": "Umgang mit Menschen / Deeskalation",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "In einer Unterkunft bedroht eine Person andere mit einer abgebrochenen Glasflasche. Wie reagieren Sie?",
+    "erw": "Abstand halten, Deckung und Rückzugsweg sichern, Kollegen und Polizei alarmieren, Unbeteiligte aus dem Gefahrenbereich bringen und aus sicherer Distanz klare Anweisungen geben. Kein ungesichertes Entwaffnen; danach Erste Hilfe, Beweissicherung und Dokumentation.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Sicherheitstechnik-55",
+    "thema": "Grundlagen der Sicherheitstechnik",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Nennen Sie drei Grundmaßnahmen der EDV-Sicherheit im Sicherheitsdienst.",
+    "erw": "Zum Beispiel individuelle Konten, starke Authentisierung, rollenbezogene Berechtigungen, Bildschirmsperre, sichere Passwörter, Updates und geregelter Umgang mit Datenträgern.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Sicherheitstechnik-56",
+    "thema": "Grundlagen der Sicherheitstechnik",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Warum darf eine personengebundene Zutrittsberechtigung nicht an andere Personen weitergegeben werden?",
+    "erw": "Weil sonst die Prüfung der Berechtigung umgangen wird und unbefugter Zutritt möglich ist. Verlust oder Missbrauchsverdacht sind nach Dienstanweisung sofort zu melden; die Berechtigung ist gegebenenfalls sperren zu lassen.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Sicherheitstechnik-57",
+    "thema": "Grundlagen der Sicherheitstechnik",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Warum muss die technische Alarmierung zu einer organisierten Intervention passen?",
+    "erw": "Ein Alarm schützt nur, wenn er empfangen, zugeordnet, bewertet und innerhalb der erforderlichen Zeit mit geeigneter Hilfe beantwortet wird.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Sicherheitstechnik-58",
+    "thema": "Grundlagen der Sicherheitstechnik",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Was beschreibt der Widerstandswert einer mechanischen Sicherung?",
+    "erw": "Wie lange und mit welchem Aufwand die Sicherung einem gewaltsamen Überwindungsversuch widerstehen kann.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Sicherheitstechnik-59",
+    "thema": "Grundlagen der Sicherheitstechnik",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Was ist der Unterschied zwischen automatischen Meldern und Handfeuermeldern?",
+    "erw": "Automatische Melder erkennen Brandkenngrößen selbstständig. Ein Handfeuermelder wird von einer Person bewusst ausgelöst.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Sicherheitstechnik-60",
+    "thema": "Grundlagen der Sicherheitstechnik",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Welche Alarmarten kann eine Personen-Notsignal-Anlage auslösen?",
+    "erw": "Je nach System willensabhängige Alarme durch Betätigung und willensunabhängige Alarme, etwa durch Lage-, Ruhe- oder Zeitkriterien.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Sicherheitstechnik-61",
+    "thema": "Grundlagen der Sicherheitstechnik",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Welche Aufgabe hat eine Störmeldeanlage?",
+    "erw": "Sie erfasst technische Störungen oder abweichende Betriebszustände, meldet sie an eine festgelegte Stelle und ermöglicht die Einleitung geeigneter Maßnahmen.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Sicherheitstechnik-62",
+    "thema": "Grundlagen der Sicherheitstechnik",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Welche Aufgabe hat eine Überfallmeldeanlage?",
+    "erw": "Sie ermöglicht die bewusste Auslösung eines möglichst unauffälligen Alarms bei einer Bedrohungs- oder Überfallsituation, damit Hilfe veranlasst werden kann.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Sicherheitstechnik-63",
+    "thema": "Grundlagen der Sicherheitstechnik",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Welche Technik eignet sich, um einen unbefugten Zutrittsversuch zu erkennen und nachzuvollziehen?",
+    "erw": "Eine Kombination aus Zutrittskontrollsystem, Protokollierung und gegebenenfalls Video- oder Einbruchmeldetechnik, abgestimmt auf Schutzziel und Datenschutz.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Sicherheitstechnik-64",
+    "thema": "Grundlagen der Sicherheitstechnik",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Wie reagiert eine Wachperson auf einen Alarm einer Einbruchmeldeanlage?",
+    "erw": "Sie handelt nach Dienstanweisung und Alarmplan, informiert die vorgesehene Stelle, beachtet den Eigenschutz und geht nicht ungesichert in einen möglichen Gefahrenbereich. Feststellungen und Maßnahmen werden dokumentiert; ein Alarm wird nicht ohne Klärung zurückgesetzt.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Sicherheitstechnik-65",
+    "thema": "Grundlagen der Sicherheitstechnik",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Wofür steht NSL und welche Aufgabe erfüllt sie?",
+    "erw": "Notruf- und Service-Leitstelle. Sie nimmt Meldungen an, bewertet sie nach Vorgaben, veranlasst Maßnahmen und dokumentiert die Bearbeitung.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Sicherheitstechnik-66",
+    "thema": "Grundlagen der Sicherheitstechnik",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Womit kann nachträglich der Widerstandswert einer Tür erhöht werden?",
+    "erw": "Durch fachgerecht abgestimmte Nachrüstungen, z. B. einbruchhemmendes Schloss mit geeignetem Schließblech, Schutzbeschlag und Schließzylinder sowie Bandseitensicherungen oder Querriegel. Türblatt, Rahmen und Befestigung müssen zusammenpassen; Flucht- und Brandschutzfunktionen dürfen nicht beeinträchtigt werden.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Sicherheitstechnik-67",
+    "thema": "Grundlagen der Sicherheitstechnik",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Was zählt zu den mechanischen Sicherungseinrichtungen?",
+    "erw": "Zum Beispiel Einfriedungen, Mauern und Zäune, Türen und Tore, Schlösser und Schließanlagen, Fenstersicherungen, Sicherheitsverglasungen und Wertbehältnisse. Sie sollen unberechtigten Zugang erschweren bzw. verzögern.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Sicherheitstechnik-68",
+    "thema": "Grundlagen der Sicherheitstechnik",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Welche Arten von Glasbruchmeldern gibt es?",
+    "erw": "Aktive, passive und akustische Glasbruchmelder. Aktive überwachen die Scheibe mit einem erzeugten Signal, passive erfassen charakteristische Schwingungen, akustische werten typische Geräusche aus. Die Eignung hängt unter anderem von Verglasung und Einbau ab.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Sicherheitstechnik-69",
+    "thema": "Grundlagen der Sicherheitstechnik",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Was ist eine Datenverarbeitungsanlage?",
+    "erw": "Eine Datenverarbeitungsanlage ist ein technisches System, das Daten verarbeitet. Dazu gehören beispielsweise Computer oder Server mit Speicher, Software und angeschlossenen Geräten.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Sicherheitstechnik-70",
+    "thema": "Grundlagen der Sicherheitstechnik",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Aus welchen Bestandteilen besteht ein Funkgerät?",
+    "erw": "Ein Handfunkgerät enthält insbesondere Sender/Empfänger, Antenne, Mikrofon, Lautsprecher, Bedienelemente mit Sprechtaste sowie Stromversorgung/Akku. Je nach Bauart kommen Anzeige und weiteres Zubehör hinzu.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Sicherheitstechnik-71",
+    "thema": "Grundlagen der Sicherheitstechnik",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Was ist eine Primärleitung?",
+    "erw": "Eine Primärleitung ist eine überwachte Verbindung zwischen Teilen einer Gefahrenmeldeanlage. Sie überträgt Meldungen und Informationen und kann auch der Energieversorgung dienen. Störungen der Verbindung sollen erkannt und gemeldet werden.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Sicherheitstechnik-72",
+    "thema": "Grundlagen der Sicherheitstechnik",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Wo werden Drehsperren häufig eingesetzt?",
+    "erw": "Als Beispiele an kontrollierten Zugängen zu Sport-/Freizeitanlagen, Verkehrsanlagen oder Betriebsbereichen, um Personen zu vereinzeln und ggf. zu zählen. Sie ersetzen keine geeigneten Fluchtwege und sind nicht mit einer Notausgangstür gleichzusetzen.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Sicherheitstechnik-73",
+    "thema": "Grundlagen der Sicherheitstechnik",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Welche biometrischen Identifikationsverfahren können in modernen Zutrittskontrollsystemen verwendet werden?",
+    "erw": "Zum Beispiel Fingerabdruck-, Gesichts- und Iriserkennung; weitere Verfahren sind abhängig vom System möglich. Biometrische Referenz und Berechtigung müssen zugeordnet sein; Fehlentscheidungen und Datenschutz, insbesondere Art. 9 DSGVO, beachten.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Sicherheitstechnik-74",
+    "thema": "Grundlagen der Sicherheitstechnik",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Das elektronische Zutrittskontrollsystem fällt aus. Mehrere bekannte Beschäftigte verlangen Einlass. Wie handeln Sie?",
+    "erw": "Das vorgesehene Notverfahren und die Dienstanweisung anwenden, Identität und Zutrittsberechtigung auf einem freigegebenen Ersatzweg prüfen, keinen unkontrollierten Zutritt ermöglichen, die Störung melden und manuelle Zutritte dokumentieren.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Sicherheitstechnik-75",
+    "thema": "Grundlagen der Sicherheitstechnik",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "In einem Keller löst ein unbekannter technischer Alarm aus. Wie gehen Sie vor?",
+    "erw": "Alarmart und Dienstanweisung prüfen, Eigenschutz wahren, Leitstelle informieren, nicht ungesichert in einen Gefahrenbereich gehen, erforderliche Kräfte alarmieren und Maßnahmen dokumentieren.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Sicherheitstechnik-76",
+    "thema": "Grundlagen der Sicherheitstechnik",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Warum darf brennendes Speiseöl oder -fett niemals mit Wasser gelöscht werden?",
+    "erw": "Wasser verdampft im heißen Fett schlagartig, vergrößert sein Volumen stark und schleudert brennendes Fett als Feuerball heraus.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Sicherheitstechnik-77",
+    "thema": "Grundlagen der Sicherheitstechnik",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Was ist nach Auslösen eines Brandalarms vorrangig?",
+    "erw": "Alarm ernst nehmen, betriebliche Alarm- und Räumungsordnung befolgen, Feuerwehr alarmieren beziehungsweise Alarmweiterleitung prüfen, Menschen warnen und nur ohne Eigengefährdung löschen.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Sicherheitstechnik-78",
+    "thema": "Grundlagen der Sicherheitstechnik",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Welche Anforderungen gelten für Flucht- und Rettungswege?",
+    "erw": "Sie müssen gekennzeichnet, frei, ausreichend nutzbar und bis ins Freie oder in einen sicheren Bereich geführt sein. Türen und Notausgänge dürfen nicht unzulässig blockiert werden.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Sicherheitstechnik-79",
+    "thema": "Grundlagen der Sicherheitstechnik",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Welche Aufgabe haben Brand- und Rauchschutztüren?",
+    "erw": "Sie sollen die Ausbreitung von Feuer beziehungsweise Rauch in andere Bereiche begrenzen. Selbstschließende Türen dürfen nicht unzulässig offengehalten oder blockiert werden.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Sicherheitstechnik-80",
+    "thema": "Grundlagen der Sicherheitstechnik",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Welche Grundregel gilt vor dem Einsatz eines Handfeuerlöschers?",
+    "erw": "Nur einen Entstehungsbrand bekämpfen, Eigengefährdung vermeiden, Alarmierung und Fluchtweg sicherstellen sowie Löschmittel und Brandklasse prüfen.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Sicherheitstechnik-81",
+    "thema": "Grundlagen der Sicherheitstechnik",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Welche hauptsächliche Löschwirkung hat Wasser?",
+    "erw": "Wasser entzieht dem Brand Wärme und wirkt deshalb vor allem kühlend. Es ist insbesondere für geeignete Brände der Brandklasse A vorgesehen.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Sicherheitstechnik-82",
+    "thema": "Grundlagen der Sicherheitstechnik",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Welche Schritte sind bei der Inbetriebnahme und dem Einsatz eines Handfeuerlöschers zu beachten?",
+    "erw": "Sicherung entfernen, den Löscher nach Bauart aktivieren und das Löschmittel gezielt auf den Brandherd einsetzen. Maßgeblich sind stets die Bedienhinweise und Piktogramme des konkreten Geräts; Eigengefährdung ist zu vermeiden.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Sicherheitstechnik-83",
+    "thema": "Grundlagen der Sicherheitstechnik",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Welche Teile hat eine Brandschutzordnung und an wen richten sie sich?",
+    "erw": "Teil A enthält kurze Verhaltensregeln für alle anwesenden Personen. Teil B enthält die allgemeinen betrieblichen Brandschutzregeln für Beschäftigte beziehungsweise regelmäßig anwesende Personen. Teil C enthält zusätzliche Anweisungen für Personen mit besonderen Brandschutzaufgaben.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Sicherheitstechnik-84",
+    "thema": "Grundlagen der Sicherheitstechnik",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Wie ist bei einem Speiseöl- oder Fettbrand vorzugehen?",
+    "erw": "Personen warnen und Feuerwehr alarmieren, Wärmezufuhr nur gefahrlos abschalten, niemals Wasser verwenden. Einen kleinen Brand nur ohne Eigengefährdung mit einem passenden Deckel ersticken und abgedeckt lassen oder einen geeigneten Feuerlöscher der Brandklasse F einsetzen; sonst zurückziehen.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Sicherheitstechnik-85",
+    "thema": "Grundlagen der Sicherheitstechnik",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Wie wirkt ABC-Löschpulver und welche praktische Folge hat sein Einsatz?",
+    "erw": "ABC-Löschpulver hemmt die Verbrennungsreaktion; bei Glutbränden wirkt es zusätzlich abdeckend. Es breitet sich stark aus, beeinträchtigt die Sicht und kann erhebliche Verschmutzungen und Folgeschäden verursachen.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Sicherheitstechnik-86",
+    "thema": "Grundlagen der Sicherheitstechnik",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Wie wirkt Kohlendioxid als Löschmittel und welche Gefahr ist zu beachten?",
+    "erw": "Kohlendioxid verdrängt Sauerstoff am Brandherd und hinterlässt keine Löschmittelrückstände. In kleinen oder schlecht belüfteten Räumen besteht Erstickungsgefahr.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Sicherheitstechnik-87",
+    "thema": "Grundlagen der Sicherheitstechnik",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Wie wirkt Löschschaum und wofür ist er typischerweise geeignet?",
+    "erw": "Schaum trennt den Brennstoff vom Sauerstoff und wirkt zusätzlich kühlend. Je nach Zulassung ist er typischerweise für Brandklassen A und B geeignet.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Sicherheitstechnik-88",
+    "thema": "Grundlagen der Sicherheitstechnik",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Worauf achtet eine Wachperson bei einer Brandschutzkontrolle?",
+    "erw": "Zum Beispiel freie Flucht- und Rettungswege, zugängliche Löscheinrichtungen, geschlossene beziehungsweise funktionsfähige Brandschutztüren, erkennbare Brandgefahren und unverzügliche Meldung von Mängeln.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Sicherheitstechnik-89",
+    "thema": "Grundlagen der Sicherheitstechnik",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Wie sollte ein Tropf- und Fließbrand gelöscht werden?",
+    "erw": "Tropf- und Fließbrände werden mit geeignetem Löschmittel grundsätzlich von oben nach unten bekämpft. Nur Entstehungsbrände ohne Eigengefährdung angehen, Rückzug sichern und alarmieren; auslaufenden Brennstoff möglichst nur gefahrlos stoppen.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Sicherheitstechnik-90",
+    "thema": "Grundlagen der Sicherheitstechnik",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Wie sieht ein Brandschutzzeichen aus?",
+    "erw": "Quadratisch oder rechteckig, roter Hintergrund mit weißem Bildzeichen. Es kennzeichnet insbesondere Standorte von Feuermelde- oder Feuerlöscheinrichtungen.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Sicherheitstechnik-91",
+    "thema": "Grundlagen der Sicherheitstechnik",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Bei einem Kontrollgang ist eine selbstschließende Brandschutztür mit einem Keil offengehalten. Wie handeln Sie?",
+    "erw": "Wenn es gefahrlos möglich ist, den Keil entfernen und die Tür schließen. Keine technischen Einrichtungen verändern. Den Mangel und die getroffene Maßnahme nach Brandschutzordnung und Dienstanweisung melden beziehungsweise dokumentieren.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Sicherheitstechnik-92",
+    "thema": "Grundlagen der Sicherheitstechnik",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Bei einer Veranstaltung zerplatzt ein Scheinwerfer, Rauch entsteht und Dekoration beginnt zu brennen. Wie gehen Sie vor?",
+    "erw": "Alarm auslösen und Feuerwehr verständigen, Gefahrenbereich räumen, Stromabschaltung veranlassen, Rettungswege freihalten und nur bei gefahrloser Möglichkeit einen geeigneten Entstehungsbrand löschen; Verletzte versorgen und Vorgang melden.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UmW-72",
+    "thema": "Umgang mit Waffen",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Welche Regeln gelten nach der DGUV Vorschrift 23 für das Führen von Schusswaffen und das Mitführen von Munition?",
+    "erw": "Schusswaffen müssen in geeigneten Trageeinrichtungen gegen Abgleiten und Herausfallen gesichert sein. Munition darf nicht lose mitgeführt werden. Äußere Sicherungseinrichtungen sind außer beim Einsatz zu benutzen. Grundsätzlich darf sich keine Patrone vor dem Lauf befinden; die Vorschrift enthält hierfür Ausnahmen, insbesondere bei entsprechend sicherer Waffenkonstruktion.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UmM-78",
+    "thema": "Umgang mit Menschen / Deeskalation",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Wie kann Aggression vermieden werden?",
+    "erw": "Aggressionsrisiken lassen sich durch respektvolle Ansprache, nachvollziehbare Regeln, aktives Zuhören, Wahlmöglichkeiten und Eigensicherung verringern. Nicht provozieren oder demütigen. Aggression lässt sich nicht in jeder Situation sicher verhindern.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Sicherheitstechnik-93",
+    "thema": "Grundlagen der Sicherheitstechnik",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Was muss bei der Kontrolle von Fluchtwegen und Fluchttüren in einem Sicherungsobjekt beachtet werden?",
+    "erw": "Wege, Notausgänge und Beschilderung müssen erkennbar, zugänglich und frei sein; Türen müssen sich im vorgesehenen Fluchtfall ohne besondere Hilfsmittel leicht öffnen lassen. Festgestellte Mängel melden und absichern. Brandschutztüren nicht verkeilen; konkrete betriebliche und bauliche Vorgaben beachten.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Gewerberecht-38",
+    "thema": "Recht der oeffentlichen Sicherheit und Ordnung einschliesslich Gewerberecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "In welcher Rechtsnorm steht, wer bewachen darf?",
+    "erw": "Insbesondere § 34a GewO und § 16 BewachV regeln die Anforderungen an Wachpersonen. Für Unternehmer gelten zusätzlich die Erlaubnisvoraussetzungen des § 34a Abs. 1 GewO. Eine Wachperson benötigt nicht allein deshalb eine eigene Gewerbeerlaubnis.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UmW-73",
+    "thema": "Umgang mit Waffen",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Welche Pflichten hat der Gewerbetreibende bei Handhabung und Waffengebrauch nach § 20 BewachV?",
+    "erw": "Der Gewerbetreibende muss sichere Aufbewahrung und ordnungsgemäße Rückgabe von Waffen und Munition nach Dienstende gewährleisten. Waffengebrauch ist unverzüglich der zuständigen §-34a-Behörde sowie, soweit noch nicht nach § 17 angezeigt, der Polizei anzuzeigen.",
+    "geprueft": null
+  },
+  {
+    "excelId": "RdOesO-45",
+    "thema": "Recht der oeffentlichen Sicherheit und Ordnung einschliesslich Gewerberecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Für wen gelten die Jedermannsrechte in der Bundesrepublik Deutschland?",
+    "erw": "Grundsätzlich jeder Person, nicht nur Wachpersonen oder deutschen Staatsangehörigen, soweit die jeweiligen gesetzlichen Voraussetzungen erfüllt sind. „Jedermann“ bedeutet nicht, dass ohne Anlass beliebige Eingriffe erlaubt sind.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UmM-79",
+    "thema": "Umgang mit Menschen / Deeskalation",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Woran kann man Kompromissbereitschaft erkennen?",
+    "erw": "Die Person hört andere Standpunkte an, fragt nach Interessen, bietet Alternativen an und ist bereit, einen Teil eigener Forderungen zugunsten einer gemeinsamen Lösung zurückzustellen. Einzelne Gesten beweisen Kompromissbereitschaft nicht sicher.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UVV-39",
+    "thema": "Unfallverhuetungsvorschriften",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Dürfen private Hunde im Dienst eingesetzt werden?",
+    "erw": "Nicht allein, weil es ein privater Hund ist. Für einen Einsatz müssen die betrieblichen und fachlichen Anforderungen erfüllt sein: geeigneter Hund und befähigter Hundeführer, grundsätzlich geprüfter Diensthund. Für reine Wahrnehmungs-/Meldeaufgaben gibt es eine begrenzte Ausnahme für ungeprüfte Hunde unter Kontrolle.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UVV-40",
+    "thema": "Unfallverhuetungsvorschriften",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Welche Pflichten hat der Unternehmer hinsichtlich der persönlichen Schutzausrüstung?",
+    "erw": "Der Unternehmer muss auf Basis der Gefährdungsbeurteilung geeignete PSA in ausreichender Zahl bereitstellen, ordnungsgemäßen Zustand und Benutzung sicherstellen sowie unterweisen; bei Schutz gegen tödliche Gefahren sind Übungen erforderlich. Beschäftigte dürfen die Auswahl nicht allein selbst finanzieren müssen.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Sicherheitstechnik-94",
+    "thema": "Grundlagen der Sicherheitstechnik",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Wovon ist der Sicherheitswert eines Rollladens abhängig?",
+    "erw": "Vom Zusammenspiel von Rollladenpanzer, Führungsschienen, Befestigung, Hochschiebesicherung und fachgerechtem Einbau. Ein normaler Sicht-/Sonnenschutzrollladen ist nicht automatisch einbruchhemmend; geprüfte Ausführungen und das gesamte Fensterkonzept beachten.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Sicherheitstechnik-95",
+    "thema": "Grundlagen der Sicherheitstechnik",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Wie kann eine Überfallmeldeanlage ausgelöst werden?",
+    "erw": "Zum Beispiel bewusst durch einen Überfalltaster, Fußtaster oder tragbaren Überfallmelder. Eine verdeckte Alarmmöglichkeit soll Hilfe veranlassen, ohne den Täter unnötig auf die Auslösung aufmerksam zu machen. Objektbezogene Einweisung und Alarmplan beachten.",
+    "geprueft": null
+  },
+  {
+    "excelId": "RdOesO-46",
+    "thema": "Recht der oeffentlichen Sicherheit und Ordnung einschliesslich Gewerberecht",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Warum gibt es die Gewaltenteilung?",
+    "erw": "Sie verteilt staatliche Macht auf Gesetzgebung, vollziehende Gewalt und Rechtsprechung, um Machtmissbrauch zu begrenzen und gegenseitige Kontrolle zu ermöglichen. Die Gewalten sind funktional getrennt, aber nicht ohne jede Zusammenarbeit.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UVV-41",
+    "thema": "Unfallverhuetungsvorschriften",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Was sind Nebentätigkeiten im Dienst?",
+    "erw": "Zusätzliche, mit dem Auftrag vereinbarte Arbeiten neben der eigentlichen Sicherung, z. B. festgelegte Kontroll- oder Bedienaufgaben. Sicherungsumfang und -ablauf einschließlich vorgesehener Nebentätigkeiten müssen schriftlich festgelegt sein; sie dürfen die sichere Auftragserfüllung nicht beeinträchtigen.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UmW-74",
+    "thema": "Umgang mit Waffen",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Was ist beim Abhandenkommen einer Schusswaffe zu tun?",
+    "erw": "Unverzüglich nach Feststellung die zuständige Waffenbehörde informieren; im Dienst zusätzlich sofort den Gewerbetreibenden und nach Lage die Polizei verständigen. Umstände sachlich dokumentieren. Nicht bis zur nächsten Schicht warten; gesetzliche Anzeige und betriebliche Sofortmeldung unterscheiden.",
+    "geprueft": null
+  },
+  {
+    "excelId": "Sicherheitstechnik-96",
+    "thema": "Grundlagen der Sicherheitstechnik",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Nenne die Bestandteile einer BMA!",
+    "erw": "Wesentliche Funktionsgruppen: automatische und/oder nichtautomatische Brandmelder, überwachte Übertragungswege, Brandmelderzentrale, Energieversorgung, Alarmierung und ggf. Übertragung zu einer hilfeleistenden Stelle. Anlagenspezifisch kommen Feuerwehrbedien-/Anzeigeeinrichtungen und Brandfallsteuerungen hinzu.",
+    "geprueft": null
+  },
+  {
+    "excelId": "UVV-42",
+    "thema": "Unfallverhuetungsvorschriften",
+    "nr": null,
+    "quelle": "Extrahierte_Pruefungsfragen.xlsx",
+    "frage": "Wie können Wachpersonen zu ihrem Schutz aktiv überwacht werden, wenn sich bei ihrer Sicherungstätigkeit besondere Gefahren ergeben können?",
+    "erw": "Je nach Gefährdungsbeurteilung durch geeignete Personen-Notsignal-Anlagen mit bewusst auslösbarem und ggf. automatischem Lage-/Ruhealarm sowie festgelegte Melde-, Kontroll- und Rettungsabläufe. Ein Handy allein gewährleistet bei Bewusstlosigkeit keine zuverlässige Alarmierung; unzulässige Alleinarbeit wird durch Technik nicht erlaubt.",
+    "geprueft": null
   }
 ]
