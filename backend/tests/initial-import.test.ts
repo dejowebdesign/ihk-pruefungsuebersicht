@@ -94,6 +94,8 @@ describe("initial import (snapshot -> SQLite)", () => {
     const run = await client.importRun.findUnique({ where: { id: shared.importRunId! } });
     expect(run?.status).toBe("SUCCESS");
     expect(run?.sheetsImported).toBe(85);
+    expect(run?.caseExamples).toBe(12);
+    expect(run?.dataRecords).toBe(1220);
   });
 
   it("persists 85 Sheet rows with raw JSON preserved", async () => {

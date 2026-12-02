@@ -158,9 +158,37 @@ export async function dedupeCaseExamples(
     "utf8",
   );
 
-  const deleted = await db.caseExample.deleteMany({
-    where: { id: { in: plan.duplicateRows.map((row) => row.id) } },
+  const deleted = await db.$transaction(async (tx) => {
+    const idsByRun = new Map<string, string[]>();
+    for (const row of plan.duplicateRows) {
+      const ids = idsByRun.get(row.importRunId) ?? [];
+      ids.push(row.id);
+      idsByRun.set(row.importRunId, ids);
+    }
+
+    let deletedCount = 0;
+    for (const [importRunId, ids] of idsByRun) {
+      const result = await tx.caseExample.deleteMany({ where: { id: { in: ids } } });
+      deletedCount += result.count;
+
+      // Keep the run counters consistent with the rows that remain. dataRecords
+      // is reduced by the rows actually removed, caseExamples is recounted.
+      const run = await tx.importRun.findUnique({
+        where: { id: importRunId },
+        select: { dataRecords: true },
+      });
+      if (!run) continue;
+      const remaining = await tx.caseExample.count({ where: { importRunId } });
+      await tx.importRun.update({
+        where: { id: importRunId },
+        data: {
+          caseExamples: remaining,
+          dataRecords: Math.max(0, run.dataRecords - result.count),
+        },
+      });
+    }
+    return deletedCount;
   });
 
-  return { ...plan, deletedCount: deleted.count, backupPath };
+  return { ...plan, deletedCount: deleted, backupPath };
 }

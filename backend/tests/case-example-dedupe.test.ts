@@ -50,7 +50,13 @@ function content(overrides: Partial<CaseExampleContent> = {}): CaseExampleConten
 
 async function seedLegacyRun(): Promise<string> {
   const run = await client.importRun.create({
-    data: { status: "SUCCESS", source: "snapshot", sourceRef: "legacy-duplicates" },
+    data: {
+      status: "SUCCESS",
+      source: "snapshot",
+      sourceRef: "legacy-duplicates",
+      caseExamples: 30,
+      dataRecords: 1238,
+    },
   });
   const sheet = await client.sheet.create({
     data: {
@@ -161,6 +167,10 @@ describe("cleanup of existing case examples", () => {
     expect(await count(runId)).toBe(12);
     expect(await client.changeRecord.count({ where: { caseExampleId: duplicate!.id } })).toBe(0);
 
+    const runAfter = await client.importRun.findUnique({ where: { id: runId } });
+    expect(runAfter?.caseExamples).toBe(12);
+    expect(runAfter?.dataRecords).toBe(1220);
+
     const remaining = await client.caseExample.findMany({ where: { importRunId: runId } });
     expect(new Set(remaining.map(caseExampleFingerprint)).size).toBe(12);
 
@@ -217,5 +227,11 @@ describe("cleanup of existing case examples", () => {
     expect(result.deletedCount).toBe(18);
     expect(await client.caseExample.count({ where: { importRunId: runA } })).toBe(12);
     expect(await client.caseExample.count({ where: { importRunId: runB } })).toBe(30);
+    const runAAfter = await client.importRun.findUnique({ where: { id: runA } });
+    const runBAfter = await client.importRun.findUnique({ where: { id: runB } });
+    expect(runAAfter?.caseExamples).toBe(12);
+    expect(runAAfter?.dataRecords).toBe(1220);
+    expect(runBAfter?.caseExamples).toBe(30);
+    expect(runBAfter?.dataRecords).toBe(1238);
   }, 60_000);
 });

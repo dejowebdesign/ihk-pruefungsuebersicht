@@ -57,6 +57,8 @@ Das Skript:
 - löscht nur exakte Duplikate,
 - schreibt vor dem Löschen ein JSON-Backup (alle Zeilen, gelöschte Zeilen,
   behaltene Zeilen),
+- korrigiert die Zähler des betroffenen `ImportRun` auf den verbleibenden
+  Bestand,
 - lässt unterschiedliche Lösungen auch bei gleichem Titel stehen,
 - ist idempotent (zweiter Lauf findet nichts mehr).
 
@@ -89,8 +91,9 @@ Die drei Varianten:
 
 ## Grenzen
 
-- Die Zähler in `ImportRun` (z. B. `caseExamples`) bleiben historische
-  Importwerte; maßgeblich ist die aktuelle `CaseExample`-Tabelle.
+- Die Zähler des vom Cleanup betroffenen `ImportRun` werden auf den verbleibenden
+  Bestand korrigiert (`caseExamples` neu gezählt, `dataRecords` um die tatsächlich
+  gelöschten Zeilen reduziert). Andere Läufe bleiben unverändert.
 - Je Importlauf wird ein Snapshot angelegt. Die Bereinigung wirkt je Lauf;
   ältere Läufe bleiben als Historie erhalten.
 - Die drei „13-Jähriger“-Einträge bleiben sichtbar, weil ihre Lösungen
