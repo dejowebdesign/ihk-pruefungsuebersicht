@@ -12,6 +12,24 @@ import { prisma, disconnectPrisma } from "../db/prisma";
 async function main() {
   const port = Number(process.env.PORT ?? 3000);
   const withScheduler = process.argv.includes("--with-scheduler");
+
+  // Bootstrap the oral-exam question pool BEFORE anything else writes to
+  // SQLite. In particular, maybeInitialImport() is fire-and-forget and would
+  // otherwise race the 604 sequential seed upserts on SQLite's single write
+  // lock. A fresh deploy (empty volume) has no rows; an old Phase-10 volume
+  // has 9 themes and 377 rows and is repaired transactionally here.
+  //
+  // A failure is a startup failure on purpose: serving 377 questions while
+  // /api/health says "ok" is the misleading state this repair exists to stop.
+  // Docker's restart policy can retry the idempotent repair.
+  const r = await ensureOralPoolSeeded(prisma());
+  if (r.repaired) {
+    console.log("Oral theme/scoring migration applied.");
+  }
+  if (r.seeded) {
+    console.log(`Oral question pool seeded: ${r.themes} themes, ${r.questions} questions`);
+  }
+
   if (withScheduler) {
     startScheduler();
     // Bootstrap: populate the DB on a fresh deploy (no prior SUCCESS run) so
@@ -21,27 +39,6 @@ async function main() {
     void maybeInitialImport().catch((e) =>
       console.error("Initial import failed:", e),
     );
-  }
-
-  // Bootstrap the oral-exam question pool BEFORE the HTTP listener starts.
-  // A fresh deploy (empty SQLite volume) ships zero OralQuestion rows, which
-  // would make "create oral exam" fail with "pool is empty — run seed first".
-  // This is idempotent (compares stored content against the shipped seed file;
-  // upserts only on missing rows or outdated question/answer text) and never
-  // touches existing exams/ratings, so repeated restarts are safe and a
-  // corrected question text in oral-questions.json reaches the live database.
-  // Runs unconditionally (not gated on --with-scheduler) because oral exams
-  // are a core feature available on every deployment, scheduler or not.
-  try {
-    const r = await ensureOralPoolSeeded(prisma());
-    if (r.seeded) {
-      console.log(`Oral question pool seeded: ${r.themes} themes, ${r.questions} questions`);
-    }
-  } catch (e) {
-    // Never block startup: a transient DB error defers to the next start,
-    // matching the maybeInitialImport philosophy. OralExam creation will
-    // surface a clear error until the pool is available.
-    console.error("Oral pool self-seed failed:", e);
   }
 
   // Guarantee the deployment can never be locked out of administration.
@@ -72,7 +69,8 @@ async function main() {
   process.on("SIGTERM", shutdown);
 }
 
-main().catch((e) => {
-  console.error(e);
+main().catch(async (e) => {
+  console.error("Startup failed:", e);
+  await disconnectPrisma();
   process.exit(1);
 });

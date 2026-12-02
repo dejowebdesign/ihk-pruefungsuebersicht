@@ -7,6 +7,7 @@
 import { createHash } from "node:crypto";
 import { PrismaClient } from "@prisma/client";
 import { ORAL_THEMES } from "./themes";
+import { migrateOralThemes } from "./migrate-themes";
 import seedRaw from "../../prisma/seed/oral-questions.json";
 
 type SeedRow = {
@@ -84,7 +85,13 @@ async function poolMatchesSeed(db: PrismaClient): Promise<boolean> {
 export async function seedOralPool(
   db: PrismaClient,
   rows: SeedRow[] = seedRows,
+  options: { migrateThemes?: boolean } = {},
 ): Promise<{ themes: number; questions: number }> {
+  // Repair a pre-Phase-11 9-theme database before touching orderKey/name. The
+  // startup path calls this through ensureOralPoolSeeded; the admin seed route
+  // and the CLI seeder call it directly, so the repair must live here too.
+  if (options.migrateThemes !== false) await migrateOralThemes(db);
+
   // 1) Themes, keyed by name + orderKey.
   for (const t of ORAL_THEMES) {
     await db.oralTheme.upsert({
@@ -166,27 +173,36 @@ export async function seedOralPool(
  *   - `seedOralPool` upserts by unique `excelId`/`name`, so the correction run
  *     can never duplicate rows, delete rows, or change a question's `id` —
  *     historical exams keep pointing at the same question rows.
- *   - OralExam/OralExamQuestion/OralCandidate are never touched here, so
- *     existing exams, ratings, points, weights and results are immutable
- *     across restarts and across a correction run.
+ *   - OralExamQuestion/OralCandidate are never touched here. The only exam
+ *     field the migration may correct is `scoringVersion` (legacy points
+ *     exams), so ratings, points, weights, results and snapshots stay intact.
  *
- * Mirrors the `maybeInitialImport` philosophy: safe to call on every start,
- * defers to the next start on failure rather than crashing the server.
+ * The caller (serve.ts) treats a failure as a startup failure: the API must not
+ * report a healthy state while the oral pool is still in the old 9-theme shape.
+ * The repair itself is transactional and idempotent; a retry after a transient
+ * SQLite error is safe.
  */
 export async function ensureOralPoolSeeded(
   db: PrismaClient,
-): Promise<{ themes: number; questions: number; seeded: boolean }> {
-  let existing = 0;
-  try {
-    existing = await db.oralQuestion.count();
-  } catch {
-    // Schema not pushed yet (entrypoint racing db push) or DB unreachable.
-    // Defer to the next start rather than crashing — matches maybeInitialImport.
-    return { themes: 0, questions: 0, seeded: false };
-  }
+): Promise<{
+  themes: number;
+  questions: number;
+  seeded: boolean;
+  repaired: boolean;
+}> {
+  // Run the Phase 11 data repair before poolMatchesSeed. Otherwise a database
+  // with 604 rows but the old orderKey/name structure could be considered
+  // "current" and skip the seed.
+  const migration = await migrateOralThemes(db);
+  const existing = await db.oralQuestion.count();
   if (existing > 0 && (await poolMatchesSeed(db))) {
-    return { themes: ORAL_THEMES.length, questions: existing, seeded: false };
+    return {
+      themes: ORAL_THEMES.length,
+      questions: existing,
+      seeded: false,
+      repaired: migration.changed,
+    };
   }
-  const res = await seedOralPool(db);
-  return { ...res, seeded: true };
+  const res = await seedOralPool(db, seedRows, { migrateThemes: false });
+  return { ...res, seeded: true, repaired: migration.changed };
 }

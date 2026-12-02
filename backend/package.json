@@ -15,6 +15,7 @@
     "scheduler:start": "tsx src/scripts/scheduler.ts",
     "serve": "tsx src/scripts/serve.ts",
     "serve:scheduler": "tsx src/scripts/serve.ts -- --with-scheduler",
+    "repair:oral-pool": "tsx src/scripts/repair-oral-pool.ts",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev --name init",
     "db:studio": "prisma studio",
