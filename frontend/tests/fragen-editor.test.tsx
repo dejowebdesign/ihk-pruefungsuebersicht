@@ -64,6 +64,8 @@ interface MockOptions {
   holdPool?: boolean;
   failPool?: boolean;
   failCreate?: boolean;
+  failDelete?: boolean;
+  archiveDelete?: boolean;
 }
 
 function mockApi(opts: MockOptions = {}) {
@@ -72,6 +74,7 @@ function mockApi(opts: MockOptions = {}) {
     calls: [] as Call[],
     failPool: opts.failPool ?? false,
     failCreate: opts.failCreate ?? false,
+    failDelete: opts.failDelete ?? false,
   };
   let releasePool: (() => void) | null = null;
   const poolGate = opts.holdPool
@@ -156,9 +159,9 @@ function mockApi(opts: MockOptions = {}) {
       state.pool.push(created);
       return json(201, created);
     }
-    const patchMatch = url.match(/^\/api\/oral\/pool\/([^?]+)$/);
-    if (patchMatch && method === "PATCH") {
-      const id = decodeURIComponent(patchMatch[1]);
+    const itemMatch = url.match(/^\/api\/oral\/pool\/([^?]+)$/);
+    if (itemMatch && method === "PATCH") {
+      const id = decodeURIComponent(itemMatch[1]);
       const index = state.pool.findIndex((item) => item.id === id);
       if (index === -1) return json(404, { error: "question not found" });
       const updated: OralQuestion = {
@@ -170,6 +173,20 @@ function mockApi(opts: MockOptions = {}) {
       };
       state.pool[index] = updated;
       return json(200, updated);
+    }
+    if (itemMatch && method === "DELETE") {
+      if (state.failDelete) {
+        state.failDelete = false;
+        return json(500, { error: "Löschen nicht möglich" });
+      }
+      const id = decodeURIComponent(itemMatch[1]);
+      state.pool = state.pool.filter((item) => item.id !== id);
+      return json(200, {
+        ok: true,
+        id,
+        archived: opts.archiveDelete ?? false,
+        deleted: !(opts.archiveDelete ?? false),
+      });
     }
     return json(404, { error: "not found" });
   }) as typeof fetch);
@@ -459,6 +476,75 @@ describe("unsaved-changes guard", () => {
     const clean = new Event("beforeunload", { cancelable: true });
     window.dispatchEvent(clean);
     expect(clean.defaultPrevented).toBe(false);
+  });
+});
+
+describe("deleting a question", () => {
+  it("asks for confirmation and shows the affected question", async () => {
+    const { state } = mockApi();
+    const user = userEvent.setup();
+    await renderEditor();
+    await waitForThemes();
+    await screen.findByText("Frage A?");
+
+    await user.click(screen.getByRole("button", { name: "Frage BGB-01 löschen" }));
+    expect(await screen.findByRole("alertdialog")).toBeInTheDocument();
+    expect(screen.getByText("Möchtest du diese Frage wirklich löschen?")).toBeInTheDocument();
+    expect(within(screen.getByRole("alertdialog")).getByText("Frage A?")).toBeInTheDocument();
+    expect(state.calls.some((c) => c.method === "DELETE")).toBe(false);
+
+    await user.click(screen.getByRole("button", { name: "Abbrechen" }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+    expect(state.calls.some((c) => c.method === "DELETE")).toBe(false);
+  });
+
+  it("deletes the confirmed question, refreshes the list and reports success", async () => {
+    const { state } = mockApi();
+    const user = userEvent.setup();
+    await renderEditor();
+    await waitForThemes();
+    await screen.findByText("Frage A?");
+
+    await user.click(screen.getByRole("button", { name: "Frage BGB-01 löschen" }));
+    const dialog = await screen.findByRole("alertdialog");
+    await user.click(within(dialog).getByRole("button", { name: "Löschen" }));
+
+    expect(await screen.findByText(/Frage BGB-01 wurde gelöscht/)).toBeInTheDocument();
+    expect(state.calls.some((c) => c.method === "DELETE" && c.url === "/api/oral/pool/q1")).toBe(
+      true,
+    );
+    await waitFor(() => expect(screen.queryByText("Frage A?")).not.toBeInTheDocument());
+    expect(screen.getByText("Frage B?")).toBeInTheDocument();
+  });
+
+  it("reports an archived question differently and removes it from the list", async () => {
+    mockApi({ archiveDelete: true });
+    const user = userEvent.setup();
+    await renderEditor();
+    await waitForThemes();
+    await screen.findByText("Frage A?");
+
+    await user.click(screen.getByRole("button", { name: "Frage BGB-01 löschen" }));
+    const dialog = await screen.findByRole("alertdialog");
+    await user.click(within(dialog).getByRole("button", { name: "Löschen" }));
+
+    expect(await screen.findByText(/wurde archiviert/)).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText("Frage A?")).not.toBeInTheDocument());
+  });
+
+  it("surfaces a delete error and keeps the question", async () => {
+    mockApi({ failDelete: true });
+    const user = userEvent.setup();
+    await renderEditor();
+    await waitForThemes();
+    await screen.findByText("Frage A?");
+
+    await user.click(screen.getByRole("button", { name: "Frage BGB-01 löschen" }));
+    const dialog = await screen.findByRole("alertdialog");
+    await user.click(within(dialog).getByRole("button", { name: "Löschen" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Löschen nicht möglich");
+    expect(screen.getByText("Frage A?")).toBeInTheDocument();
   });
 });
 

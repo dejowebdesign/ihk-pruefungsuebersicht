@@ -11,7 +11,7 @@
 // All write operations run in a transaction and the concrete question set is
 // created immutably (never regenerated).
 
-import { PrismaClient } from "@prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
 import { drawExam, groupByTheme, type Rng } from "./randomize";
 import {
   scoreExam,
@@ -22,6 +22,7 @@ import {
 } from "./scoring";
 import { ORAL_TOTAL_WEIGHT, normalizeThemeName } from "./themes";
 import { advanceRotation } from "./rotation";
+import { isSeedQuestion } from "./seed";
 
 /** Current grading model. Exams created now use the weighted percentage model. */
 export const SCORING_VERSION_PERCENT = 2;
@@ -135,6 +136,7 @@ export async function createExam(
   // candidate was actually asked. The pool row may be rewritten later by a
   // re-import; the exam must not follow that change.
   const allQ = await db.oralQuestion.findMany({
+    where: { active: true },
     select: { id: true, excelId: true, themeId: true, question: true, answer: true },
   });
   const snapshotById = new Map(
@@ -390,7 +392,7 @@ export async function replaceExamQuestion(
           if (!theme) throw new NoReplacementAvailableError(item.themeName);
 
           const candidates = await tx.oralQuestion.findMany({
-            where: { themeId: theme.id, id: { notIn: [...usedIds] } },
+            where: { themeId: theme.id, active: true, id: { notIn: [...usedIds] } },
             select: { id: true, excelId: true, question: true, answer: true },
           });
           if (candidates.length === 0) throw new NoReplacementAvailableError(item.themeName);
@@ -469,6 +471,78 @@ export async function updateExam(
   }
   await db.oralExam.update({ where: { id: examId }, data });
   if (input.status) await recomputeScore(db, examId);
+}
+
+export interface DeletePoolQuestionResult {
+  id: string;
+  /** True when the row was kept for history and only deactivated. */
+  archived: boolean;
+  /** True when the row was physically removed (never for a linked/seed row). */
+  deleted: boolean;
+}
+
+/** Thrown by deletePoolQuestion for an unknown question id (mapped to HTTP 404). */
+export class QuestionNotFoundError extends Error {
+  constructor(questionId: string) {
+    super(`question not found: ${questionId}`);
+    this.name = "QuestionNotFoundError";
+  }
+}
+
+/**
+ * Remove a pool question from future exams without endangering history.
+ *
+ * A question is ARCHIVED when it is linked to a live exam slot, referenced by
+ * the replacement audit trail, or comes from the shipped seed file:
+ *   - the FK from OralExamQuestion and the historical snapshots stay valid;
+ *   - the seeder still finds the row, so it cannot recreate the question on the
+ *     next restart (and it never flips `active` back to true).
+ * A manually created question with no links is physically deleted. The check
+ * and the write run in one transaction; if a concurrent exam links the row
+ * between the check and the DELETE, the FK error is caught and the row is
+ * archived instead.
+ */
+export async function deletePoolQuestion(
+  db: PrismaClient,
+  questionId: string,
+): Promise<DeletePoolQuestionResult> {
+  try {
+    return await db.$transaction(
+      async (tx) => {
+        const question = await tx.oralQuestion.findUnique({
+          where: { id: questionId },
+          select: { id: true, excelId: true, active: true },
+        });
+        if (!question) throw new QuestionNotFoundError(questionId);
+
+        const [examLinks, replacementLinks] = await Promise.all([
+          tx.oralExamQuestion.count({ where: { questionId } }),
+          tx.oralExamQuestionReplacement.count({ where: { questionId } }),
+        ]);
+        if (examLinks > 0 || replacementLinks > 0 || isSeedQuestion(question.excelId)) {
+          if (question.active) {
+            await tx.oralQuestion.update({
+              where: { id: questionId },
+              data: { active: false },
+            });
+          }
+          return { id: questionId, archived: true, deleted: false };
+        }
+
+        await tx.oralQuestion.delete({ where: { id: questionId } });
+        return { id: questionId, archived: false, deleted: true };
+      },
+      { maxWait: 30_000, timeout: 30_000 },
+    );
+  } catch (e) {
+    // P2003: a concurrent exam linked the question after our check. Archive it
+    // rather than losing the reference; the transaction itself rolled back.
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2003") {
+      await db.oralQuestion.update({ where: { id: questionId }, data: { active: false } });
+      return { id: questionId, archived: true, deleted: false };
+    }
+    throw e;
+  }
 }
 
 export interface DeleteExamResult {

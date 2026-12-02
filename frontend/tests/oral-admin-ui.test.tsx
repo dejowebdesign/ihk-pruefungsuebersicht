@@ -41,10 +41,19 @@ function exam(over: Partial<OralExam>): OralExam {
 function mockApi(opts: {
   exams?: OralExam[];
   role?: "admin" | "examiner";
+  username?: string;
+  examinerName?: string | null;
   deleteStatus?: number;
   deleteError?: string;
 }) {
-  const { exams = [], role = "admin", deleteStatus = 200, deleteError } = opts;
+  const {
+    exams = [],
+    role = "admin",
+    username = role === "admin" ? "admin" : "anna",
+    examinerName,
+    deleteStatus = 200,
+    deleteError,
+  } = opts;
   const calls: Array<{ url: string; method: string }> = [];
 
   vi.spyOn(globalThis, "fetch").mockImplementation((async (
@@ -64,7 +73,13 @@ function mockApi(opts: {
 
     if (url.startsWith("/api/auth/me")) {
       return json(200, {
-        user: { id: "u1", username: role === "admin" ? "admin" : "anna", role, active: true },
+        user: {
+          id: "u1",
+          username,
+          role,
+          active: true,
+          ...(examinerName === undefined ? {} : { examinerName }),
+        },
       });
     }
     if (url.startsWith("/api/oral/exams?") || url === "/api/oral/exams") {
@@ -238,6 +253,51 @@ describe("delete confirmation", () => {
     expect(await screen.findByText("Prüfung nicht gefunden")).toBeInTheDocument();
     // The row is still in the table.
     expect(screen.getAllByText("Max Mustermann").length).toBeGreaterThan(0);
+  });
+});
+
+describe("automatic examiner prefill", () => {
+  it("prefills the admin field with Dejan Popovic", async () => {
+    mockApi({ role: "admin", exams: [] });
+    await renderPage();
+
+    const input = await screen.findByLabelText("Prüfer/in");
+    await waitFor(() => expect(input).toHaveValue("Dejan Popovic"));
+  });
+
+  it("prefills an examiner field with the account name", async () => {
+    mockApi({ role: "examiner", username: "anna", exams: [] });
+    await renderPage();
+
+    const input = await screen.findByLabelText("Prüfer/in");
+    await waitFor(() => expect(input).toHaveValue("anna"));
+  });
+
+  it("prefers the server-provided display name", async () => {
+    mockApi({ role: "examiner", username: "anna", examinerName: "Anna Beispiel", exams: [] });
+    await renderPage();
+
+    const input = await screen.findByLabelText("Prüfer/in");
+    await waitFor(() => expect(input).toHaveValue("Anna Beispiel"));
+  });
+
+  it("falls back to a neutral label instead of an empty or wrong name", async () => {
+    mockApi({ role: "examiner", username: "", exams: [] });
+    await renderPage();
+
+    const input = await screen.findByLabelText("Prüfer/in");
+    await waitFor(() => expect(input).toHaveValue("Prüfer/in"));
+  });
+
+  it("keeps a name the user has edited", async () => {
+    mockApi({ role: "examiner", username: "anna", exams: [] });
+    await renderPage();
+
+    const input = await screen.findByLabelText("Prüfer/in");
+    await waitFor(() => expect(input).toHaveValue("anna"));
+    await userEvent.clear(input);
+    await userEvent.type(input, "Vertretung");
+    expect(input).toHaveValue("Vertretung");
   });
 });
 

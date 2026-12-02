@@ -90,3 +90,19 @@ export function isPublicPath(pathname: string): boolean {
 export function roleLabel(role: UserRole): string {
   return role === "admin" ? "Administrator" : "Prüfer";
 }
+
+export const ADMIN_DEFAULT_EXAMINER_NAME = "Dejan Popovic";
+export const FALLBACK_EXAMINER_NAME = "Prüfer/in";
+
+/**
+ * Default value for the "Prüfer/in" field of a new exam. Prefers the
+ * server-derived `examinerName`; the local fallback only covers an older
+ * cached identity or a stubbed auth response.
+ */
+export function examinerNameFor(user: AuthUser | null | undefined): string {
+  if (!user) return "";
+  const fromServer = user.examinerName?.trim();
+  if (fromServer) return fromServer;
+  if (user.role === "admin") return ADMIN_DEFAULT_EXAMINER_NAME;
+  return user.username?.trim() || FALLBACK_EXAMINER_NAME;
+}

@@ -2315,8 +2315,15 @@ p.state {
   flex-direction: column;
   gap: 8px;
 }
+.editor-item-row {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
 .editor-item {
   width: 100%;
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -2365,6 +2372,32 @@ p.state {
 .editor-item__question {
   font-size: 0.92rem;
   line-height: 1.45;
+}
+.editor-item__delete {
+  flex: 0 0 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+}
+.editor-item__delete:hover:not(:disabled) {
+  color: var(--danger);
+  border-color: var(--danger);
+  background: var(--danger-soft, rgba(220, 38, 38, 0.08));
+}
+.editor-item__delete:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.editor-item__delete:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
 }
 .editor-pager {
   display: flex;
