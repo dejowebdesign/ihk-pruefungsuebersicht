@@ -697,3 +697,42 @@ width, shadow `0 6px 16px -8px / 0 2px 6px`, nav pills 40px tall / 10px radius /
   override and unchanged old exams. Frontend editor/admin suites cover delete
   confirmation/error/refresh and all prefill branches. Backend 447, frontend 265,
   frontend build ✓.
+
+## Phase 15 — Produktionsreparatur des Fragenpools (DONE)
+
+- **Symptom:** Produktion zeigte 377 Fragen statt 604. Ursache war ein
+  Phase-10-Volume mit 9 Themen und 377 Fragen. `docker-entrypoint.sh` nutzt
+  `prisma db push`, nicht `migrate deploy`; die Phase-11-Datenmigration
+  `20261101000000_percent_scoring_8_themes` lief deshalb nie. `seedOralPool()`
+  kollidierte beim Upsert mit dem UNIQUE-Constraint auf `OralTheme.orderKey`
+  (`P2002`), der alte Startcode loggte nur und startete die API trotzdem.
+- **Reparatur:** `backend/src/oral/migrate-themes.ts` spiegelt die
+  Phase-11-Datenmigration idempotent in einer Transaktion: `orderKey` parken,
+  Gewerberecht-Fragen auf RdOesO umhängen, die 8 `ORAL_THEMES` exakt setzen,
+  leere Alt-Themes erst nach `count() === 0` löschen. Keine Fragen/Prüfungen
+  werden gelöscht oder neu berechnet.
+- **Historische Bewertung:** `scoringVersion` wird nur für Prüfungen mit
+  nachweislichen Punkte-Gewichten (nicht `18/10/9`) auf `1` gesetzt. Bereits
+  vorhandene `1` und echte Prozent-Prüfungen (`2`) bleiben unverändert.
+- **Seed:** `seedOralPool()` ruft die Reparatur vor dem Theme-Upsert auf (auch
+  für `/api/oral/seed` und den CLI-Seeder). `ensureOralPoolSeeded()` repariert
+  zuerst und ergänzt danach die 227 fehlenden `excelId`s; `repaired` meldet die
+  Themen-/Scoring-Reparatur.
+- **Start:** `serve.ts` führt den Seed **vor** `startScheduler()` /
+  `maybeInitialImport()` aus (kein SQLite-Schreibrennen) und lässt einen Fehler
+  den Prozess mit Exit 1 beenden. `docker-entrypoint.sh` unterdrückt
+  `prisma db push`-Fehler nicht mehr.
+- **Produktionsverfahren:** `backend/src/scripts/repair-oral-pool.ts`
+  (`npm -w backend run repair:oral-pool`) erstellt zuerst ein Backup, prüft es
+  per `PRAGMA integrity_check`, führt dann `db push` + Reparatur aus. Anleitung:
+  `docs/oral-pool-repair.md`. Keine Produktions-DB aus der Sandbox verändert.
+- **Tests:** `backend/tests/oral-theme-migration.test.ts` baut eine 9-Themen/
+  377-Fragen-DB mit manueller und archivierter Frage sowie drei Prüfungen
+  (Legacy-Punkte, Prozent, bereits Version 1) und prüft 604 Seed-Fragen,
+  `orderKey`-Konfliktfreiheit, Gewerbe-Merge, Idempotenz, Snapshot-/Rating-
+  Erhalt, `scoringVersion`-Erkennung und den Fehlerfall ohne Schema.
+- **Verifikation:** Backend 451 Tests, Frontend 265 Tests, Frontend-Build ✓;
+  Docker-Simulation mit alter 9-Themen/377-Fragen-DB → 8 Themes, 604 Fragen,
+  API-Total 604; zweiter Start ohne erneute Migration/Seed. Backend-`tsc` hat
+  103 vorbestehende Fehler in unabhängigen Dateien, keiner in den geänderten
+  Dateien.
