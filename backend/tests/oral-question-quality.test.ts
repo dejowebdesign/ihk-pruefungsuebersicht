@@ -156,16 +156,18 @@ describe("oral question pool — seed file integrity", () => {
       expect(new Set(nrs).size, `duplicate nr in ${theme}`).toBe(nrs.length);
     }
     const uvv = rows.filter((r) => r.thema === "Unfallverhuetungsvorschriften");
-    expect(uvv.map((r) => r.excelId)).toEqual([
+    expect(uvv.slice(0, 11).map((r) => r.excelId)).toEqual([
       "UVV-01", "UVV-02", "UVV-03", "UVV-04", "UVV-05", "UVV-06",
       "UVV-07", "UVV-08", "UVV-09", "UVV-10", "UVV-11",
     ]);
+    expect(uvv).toHaveLength(42);
+    expect(uvv.slice(11).every((r) => /^UVV-\d{2}$/.test(r.excelId))).toBe(true);
   });
 
   it("keeps a stable content fingerprint so unintended edits are visible", () => {
     // Guards against a silent bulk rewrite: any change to the pool text must
     // come with a deliberate update of this hash.
-    expect(seedFingerprint(rows)).toBe("33551966b57f8232");
+    expect(seedFingerprint(rows)).toBe("c66413fefde8a206");
   });
 });
 

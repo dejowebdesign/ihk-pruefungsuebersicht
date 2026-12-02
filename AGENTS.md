@@ -623,3 +623,33 @@ width, shadow `0 6px 16px -8px / 0 2px 6px`, nav pills 40px tall / 10px radius /
   A/B render of the fill over a white|black split — background bleed Δ71 (old
   `.72` fill) → Δ92 (new `.64`), and the bar is ~25 units brighter over white.
 - Backend untouched by this pass; frontend 219 tests, backend 374, build ✓.
+
+## Phase 13 — Excel import 2026-12 (DONE)
+
+- **Source:** user-supplied `Extrahierte_Pruefungsfragen.xlsx` (SHA-256
+  `2d8f3ebc…`), 498 rows across `Alle Fragen` (298) and `DBA Fragen` (200).
+  The workbook is **not committed**.
+- **Audit trail:** `backend/prisma/seed/oral-import-2026-12-classification.json`
+  classifies **all 498 rows** as `NEW` (173), `DUPLICATE_CONTENT` (203),
+  `DUPLICATE_EXACT_WITHIN_EXCEL` (105) or `DUPLICATE_EXACT` (17), with source
+  question/answer, match target and reason. Report:
+  `docs/oral-import-2026-12.md`.
+- **Pool 431 → 604.** New IDs: `BGB-45…53`, `StGB-105…120`, `UmM-53…79`,
+  `RdOesO-36…46`, `Gewerberecht-27…38`, `Datenschutz-46…56`, `UVV-12…42`,
+  `UmW-61…74`, `Sicherheitstechnik-55…96`.
+- **Theme mapping uses `Fachgebiet`**, not the mixed source `Themenbereich`.
+  `Brandschutz` → `Grundlagen der Sicherheitstechnik`, because the existing fire
+  questions already live there (`Sicherheitstechnik-29…38/45/48…51`). No theme
+  was renamed/merged/added.
+- **Append-only:** pre-existing 431 rows are byte-for-byte unchanged; the test
+  pins their SHA-256 `8e5cb71d…`. New rows use `nr: null`,
+  `quelle: "Extrahierte_Pruefungsfragen.xlsx"`, `geprueft: null`.
+- `oral-import-2026-12.test.ts` (11) guards coverage, verbatim text, append-only
+  baseline, unique IDs, exact-duplicate guard and per-theme counts.
+  `oral-question-quality` fingerprint is now `c66413fefde8a206`; its UVV check
+  keeps `UVV-01…11` intact and allows the appended `UVV-12…42`.
+- `SEED_QUESTION_COUNT` is **604** in `oral-service.test.ts` and the pool-count
+  assertion in `oral-pdf-delete.test.ts` is 604.
+- **Limitation:** no production DB in the sandbox; reconciliation used the
+  shipped 431-row seed. Manual production-only questions could still be
+  near-duplicates, because the seeder is additive and never deletes.
