@@ -10,6 +10,7 @@ import { execSync } from "node:child_process";
 import { setPrismaClient, disconnectPrisma } from "../src/db/prisma";
 import { runInitialImport } from "../src/importer/initial-import";
 import { createApp } from "../src/api/app";
+import { caseExampleFingerprint } from "../src/lib/case-example-fingerprint";
 import { makeRequester } from "./helpers/request";
 
 const TEST_TOKEN = "test-admin-token-do-not-use-in-prod-0123456789abcdef";
@@ -240,9 +241,56 @@ describe("case examples", () => {
   it("lists case examples paginated", async () => {
     const res = await req("/api/case-examples?page=1&limit=10");
     expect(res.status).toBe(200);
-    const body = await res.json();
+    const body = (await res.json()) as any;
     expect(body.data.length).toBe(10);
-    expect(body.pagination.total).toBeGreaterThanOrEqual(30);
+    expect(body.pagination.total).toBe(12);
+    expect(body.pagination.totalPages).toBe(2);
+  });
+
+  it("returns every case example only once", async () => {
+    const res = await req("/api/case-examples?limit=50");
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as any;
+    expect(body.data).toHaveLength(12);
+    const fingerprints = body.data.map((ce: Parameters<typeof caseExampleFingerprint>[0]) =>
+      caseExampleFingerprint(ce),
+    );
+    expect(new Set(fingerprints).size).toBe(12);
+  });
+
+  it("serves the second page without repeating a row", async () => {
+    const page1 = await req("/api/case-examples?page=1&limit=10");
+    const page2 = await req("/api/case-examples?page=2&limit=10");
+    expect(page2.status).toBe(200);
+    const first = (await page1.json()) as any;
+    const second = (await page2.json()) as any;
+    expect(second.data).toHaveLength(2);
+    expect(second.pagination.page).toBe(2);
+    const ids = new Set([...first.data, ...second.data].map((row: { id: string }) => row.id));
+    expect(ids.size).toBe(12);
+  });
+
+  it("still searches the scenario and the sample answer", async () => {
+    const byScenario = await req("/api/case-examples?q=Diebstahl&limit=50");
+    expect(byScenario.status).toBe(200);
+    const scenarioBody = (await byScenario.json()) as any;
+    expect(scenarioBody.pagination.total).toBe(4); // 1 theft case + 3 different 13-Jähriger solutions
+
+    const byAnswer = await req("/api/case-examples?q=Berechtigtes%20Interesse&limit=50");
+    expect(byAnswer.status).toBe(200);
+    const answerBody = (await byAnswer.json()) as any;
+    expect(answerBody.pagination.total).toBe(1);
+    expect(answerBody.data[0].scenario).toBe("Videoüberwachung installiert");
+  });
+
+  it("still filters by category and cluster", async () => {
+    const byCategory = await req("/api/case-examples?category=Datenschutz&limit=50");
+    expect(byCategory.status).toBe(200);
+    expect(((await byCategory.json()) as any).pagination.total).toBe(1);
+
+    const byCluster = await req("/api/case-examples?cluster=Notwehr&limit=50");
+    expect(byCluster.status).toBe(200);
+    expect(((await byCluster.json()) as any).pagination.total).toBe(1);
   });
 
   it("returns single case example", async () => {

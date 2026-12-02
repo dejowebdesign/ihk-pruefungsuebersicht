@@ -58,7 +58,7 @@ Siehe `backend/prisma/schema.prisma`. Wesentliche Entitäten:
 | `Sheet` | Ein Register: Originalname, gid, Typ, Zeilen-/Spaltenzahl, Headers + komplette Roh-Zeilen als JSON. |
 | `IhkLocation` | Normalisierte IHK-Stammdaten, **abgeleitet nur aus der „Übersicht“** (konsistente Spalten). |
 | `Question` | Mündliche Prüfungsfrage aus `Master_Fragen_Muendlich` (244 Zeilen). |
-| `CaseExample` | Fallbeispiel aus `Master_TOP_Fallbeispiele` (30 Zeilen). |
+| `CaseExample` | Fallbeispiel aus `Master_TOP_Fallbeispiele` (30 Quellzeilen, 12 eindeutige Fälle nach Dedupe). |
 | `IhkRawRow` | Originalzeile jedes Registers, **verlustfrei** gespeichert. |
 | `IhkSemantics` | Best-Effort-Felder aus Stadtregistern (nur sicher ableitbare Werte, sonst `null`). |
 | `ChangeRecord` | Vorbereitet für Änderungsverfolgung (später befüllt). |
@@ -108,8 +108,27 @@ Erwartete Mengen nach Erfolg:
 - 85 Sheets
 - 82 IHK-Standorte (aus Übersicht)
 - 244 Fragen
-- 30 Fallbeispiele
+- 12 eindeutige Fallbeispiele (18 exakte Duplikate werden beim Import übersprungen)
 - ~3259 Rohdaten-Zeilen
+
+### Fallbeispiel-Duplikate bereinigen
+
+Der Quell-Snapshot enthält mehrere Fälle dreifach. Neue Importe überspringen
+exakte Duplikate automatisch. Für einen bereits befüllten Bestand gibt es ein
+Dry-Run-/Apply-Skript, das nur inhaltsgleiche Datensätze innerhalb desselben
+Importlaufs entfernt:
+
+```bash
+npm -w backend run dedupe:case-examples              # Dry-Run, keine Schreibzugriffe
+npm -w backend run dedupe:case-examples -- --apply   # Backup + Löschen
+```
+
+Das Backup landet standardmäßig im Verzeichnis `backups/` neben der Datenbank
+(z. B. `/app/data/backups/` im Container, `backend/prisma/backups/` bei der
+lokalen Dev-DB) und lässt sich per `--backup` ändern; mit `--run <importRunId>`
+lässt sich die Bereinigung auf einen Lauf begrenzen. Unterschiedliche Lösungen
+mit gleichem Titel werden nicht zusammengeführt. Hintergrund und
+Analyseergebnis: `docs/case-example-duplicates.md`.
 
 ---
 

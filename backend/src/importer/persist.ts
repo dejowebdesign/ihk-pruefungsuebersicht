@@ -11,6 +11,7 @@ import {
   normalizeOverview,
   normalizeQuestions,
 } from "../lib/normalize";
+import { caseExampleFingerprint } from "../lib/case-example-fingerprint";
 import type { SheetJson } from "../lib/types";
 import type { PrismaClient } from "@prisma/client";
 
@@ -84,6 +85,9 @@ export async function persistImport(
   let rawRows = 0;
   let semantics = 0;
   let changeCount = 0;
+  // One content key per import run. The source repeats several case examples
+  // verbatim (with different masterIds); only the first copy is persisted.
+  const seenCaseFingerprints = new Set<string>();
 
   try {
     for (let order = 0; order < sheets.length; order++) {
@@ -198,7 +202,12 @@ export async function persistImport(
           dataRecords += qs.length;
         } else if (sheetType === "MASTER_CASES") {
           const cs = normalizeCaseExamples(sheet);
+          let insertedCases = 0;
           for (const c of cs) {
+            const fingerprint = caseExampleFingerprint(c);
+            if (seenCaseFingerprints.has(fingerprint)) continue;
+            seenCaseFingerprints.add(fingerprint);
+
             const created = await db.caseExample.create({
               data: {
                 importRunId: run.id,
@@ -218,6 +227,7 @@ export async function persistImport(
               },
             });
             caseExamples++;
+            insertedCases++;
             if (!opts.skipChangeDetection && previousRun) {
               changeCount += await detectCaseExampleChanges(
                 db,
@@ -228,7 +238,13 @@ export async function persistImport(
               );
             }
           }
-          dataRecords += cs.length;
+          const skipped = cs.length - insertedCases;
+          if (skipped > 0) {
+            warnings.push(
+              `Skipped ${skipped} duplicate case example(s) in ${sheet.sheetName}.`,
+            );
+          }
+          dataRecords += insertedCases;
         } else if (sheetType === "IHK") {
           const sem = extractIhkSemantics(sheet);
           // Link semantics to the IHK location created in THIS run (by short name).

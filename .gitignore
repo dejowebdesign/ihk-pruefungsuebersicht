@@ -28,6 +28,8 @@ secrets.json
 backend/prisma/*.db
 backend/prisma/*.db-journal
 backend/data/*.db
+backend/data/backups/
+backend/prisma/backups/
 
 # Logs
 *.log
