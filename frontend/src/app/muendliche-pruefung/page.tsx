@@ -259,6 +259,7 @@ export default function OralExamsPage() {
             dateOf={(exam) => exam.completedAt}
             canManage={canManage}
             onDelete={requestDelete}
+            showExaminer
           />
           <Pagination
             page={completed.pagination.page}
@@ -306,6 +307,7 @@ function ExamTable({
   dateOf,
   canManage,
   onDelete,
+  showExaminer = false,
 }: {
   exams: OralExam[];
   ariaLabel: string;
@@ -313,6 +315,7 @@ function ExamTable({
   dateOf: (exam: OralExam) => string | null;
   canManage: boolean;
   onDelete: (exam: OralExam) => void;
+  showExaminer?: boolean;
 }) {
   return (
     <div className="oral-card" style={{ padding: 0 }}>
@@ -321,6 +324,7 @@ function ExamTable({
           <thead>
             <tr>
               <th>Prüfling</th>
+              {showExaminer && <th>Dozent / Prüfer</th>}
               <th>{dateLabel}</th>
               <th>Ergebnis</th>
               <th>Status</th>
@@ -331,6 +335,11 @@ function ExamTable({
             {exams.map((exam) => (
               <tr key={exam.id}>
                 <td>{exam.candidate.name}</td>
+                {showExaminer && (
+                  <td className="oral-examiner">
+                    {exam.examiner?.trim() || <span className="muted">Nicht hinterlegt</span>}
+                  </td>
+                )}
                 <td>{formatDate(dateOf(exam))}</td>
                 <td>
                   {exam.status === "completed" && exam.result ? (

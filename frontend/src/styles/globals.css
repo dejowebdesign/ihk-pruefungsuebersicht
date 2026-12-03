@@ -1731,6 +1731,14 @@ p.state {
 .oral-table tr:last-child td {
   border-bottom: none;
 }
+/* Examiner names are free text and can be long. Keep them complete and let the
+   cell wrap instead of forcing the completed table wider than its container. */
+.oral-examiner {
+  min-width: 9rem;
+  max-width: 20rem;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
 .oral-status {
   display: inline-block;
   padding: 3px 10px;
