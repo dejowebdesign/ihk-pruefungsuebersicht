@@ -264,12 +264,14 @@ model User {
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
   disabledAt   DateTime?
+  deletedAt    DateTime?
 
   sessions     Session[]
   exams        OralExam[]
 
   @@index([role])
   @@index([active])
+  @@index([deletedAt])
 }
 
 model Session {

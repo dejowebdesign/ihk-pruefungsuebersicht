@@ -88,6 +88,7 @@ export function normalizeUsername(input: unknown): string {
 
 export async function listUsers(db: PrismaClient): Promise<PublicUser[]> {
   const users = await db.user.findMany({
+    where: { deletedAt: null },
     orderBy: [{ role: "asc" }, { username: "asc" }],
     select: PUBLIC_FIELDS,
   });
@@ -95,7 +96,10 @@ export async function listUsers(db: PrismaClient): Promise<PublicUser[]> {
 }
 
 export async function getUser(db: PrismaClient, id: string): Promise<PublicUser | null> {
-  const u = await db.user.findUnique({ where: { id }, select: PUBLIC_FIELDS });
+  const u = await db.user.findFirst({
+    where: { id, deletedAt: null },
+    select: PUBLIC_FIELDS,
+  });
   return u ? toPublic(u) : null;
 }
 
@@ -123,18 +127,18 @@ export async function createUser(
   return toPublic(created);
 }
 
-/** Count active administrators — the invariant guard for admin management. */
+/** Count active, non-deleted administrators — the invariant guard for admin management. */
 export async function activeAdminCount(db: PrismaClient): Promise<number> {
-  return db.user.count({ where: { role: "admin", active: true } });
+  return db.user.count({ where: { role: "admin", active: true, deletedAt: null } });
 }
 
 /**
  * True when removing/deactivating `userId` would leave zero active admins.
- * Only applies to users that currently ARE an active admin.
+ * Only applies to users that currently ARE an active, non-deleted admin.
  */
 async function isLastActiveAdmin(db: PrismaClient, userId: string): Promise<boolean> {
   const user = await db.user.findUnique({ where: { id: userId } });
-  if (!user || user.role !== "admin" || !user.active) return false;
+  if (!user || user.deletedAt || user.role !== "admin" || !user.active) return false;
   return (await activeAdminCount(db)) <= 1;
 }
 
@@ -149,7 +153,7 @@ export async function setPassword(
     throw new Error(`password must be at least ${MIN_PASSWORD_LENGTH} characters`);
   }
   const user = await db.user.findUnique({ where: { id: userId } });
-  if (!user) throw new Error("user not found");
+  if (!user || user.deletedAt) throw new Error("user not found");
   const passwordHash = await hashPassword(password);
   await db.$transaction(async (tx) => {
     await tx.user.update({ where: { id: userId }, data: { passwordHash } });
@@ -173,7 +177,7 @@ export async function setActive(
   active: boolean,
 ): Promise<PublicUser> {
   const user = await db.user.findUnique({ where: { id: userId } });
-  if (!user) throw new Error("user not found");
+  if (!user || user.deletedAt) throw new Error("user not found");
   if (!active && (await isLastActiveAdmin(db, userId))) {
     throw new Error("the last active administrator cannot be deactivated");
   }
@@ -198,7 +202,7 @@ export async function setActive(
 export async function setRole(db: PrismaClient, userId: string, role: Role): Promise<PublicUser> {
   if (!isRole(role)) throw new Error("invalid role");
   const user = await db.user.findUnique({ where: { id: userId } });
-  if (!user) throw new Error("user not found");
+  if (!user || user.deletedAt) throw new Error("user not found");
   if (role !== "admin" && (await isLastActiveAdmin(db, userId))) {
     throw new Error("the last active administrator cannot be demoted");
   }
@@ -211,11 +215,41 @@ export async function setRole(db: PrismaClient, userId: string, role: Role): Pro
 }
 
 /**
- * Soft-delete a user (deactivate). Kept as a separate operation so the
- * "delete" UI path never issues a hard DELETE that would cascade into exams.
+ * Soft-delete a user: set `deletedAt`, deactivate the account and revoke every
+ * live session. The row is never physically deleted, so exams and historical
+ * user references stay intact.
+ *
+ * `actorUserId` is the authenticated session user (null for the legacy shared
+ * ADMIN_TOKEN, which has no user row). A user may never delete themselves.
  */
-export async function removeUser(db: PrismaClient, userId: string): Promise<PublicUser> {
-  return setActive(db, userId, false);
+export async function removeUser(
+  db: PrismaClient,
+  userId: string,
+  actorUserId: string | null = null,
+): Promise<PublicUser> {
+  const user = await db.user.findUnique({ where: { id: userId } });
+  if (!user || user.deletedAt) throw new Error("user not found");
+  if (actorUserId && actorUserId === userId) {
+    throw new Error("you cannot delete your own account");
+  }
+  if (await isLastActiveAdmin(db, userId)) {
+    throw new Error("the last active administrator cannot be deleted");
+  }
+
+  const deletedAt = new Date();
+  const updated = await db.$transaction(async (tx) => {
+    const u = await tx.user.update({
+      where: { id: userId },
+      data: { active: false, disabledAt: deletedAt, deletedAt },
+      select: PUBLIC_FIELDS,
+    });
+    await tx.session.updateMany({
+      where: { userId, revokedAt: null },
+      data: { revokedAt: deletedAt },
+    });
+    return u;
+  });
+  return toPublic(updated);
 }
 
 // ── sessions ───────────────────────────────────────────────────────────────
@@ -242,12 +276,12 @@ export async function resolveSession(
   if (!rawToken) return null;
   const session = await db.session.findUnique({
     where: { tokenHash: hashToken(rawToken) },
-    include: { user: { select: PUBLIC_FIELDS } },
+    include: { user: { select: { ...PUBLIC_FIELDS, deletedAt: true } } },
   });
   if (!session) return null;
   if (session.revokedAt) return null;
   if (session.expiresAt.getTime() <= Date.now()) return null;
-  if (!session.user.active) return null;
+  if (!session.user.active || session.user.deletedAt) return null;
   return toPublic(session.user);
 }
 
@@ -286,7 +320,7 @@ export async function authenticate(
   if (!user) return null;
   const ok = await verifyPassword(passwordInput, user.passwordHash);
   if (!ok) return null;
-  if (!user.active) return null;
+  if (!user.active || user.deletedAt) return null;
   return toPublic(user);
 }
 
@@ -300,7 +334,7 @@ export async function authenticate(
  * - An admin already exists             → no-op (never touches credentials).
  */
 export async function bootstrapAdmin(db: PrismaClient): Promise<{ created: boolean; username?: string }> {
-  const admins = await db.user.count({ where: { role: "admin" } });
+  const admins = await db.user.count({ where: { role: "admin", deletedAt: null } });
   if (admins > 0) return { created: false };
 
   const password = process.env.ADMIN_PASSWORD || process.env.ADMIN_TOKEN || "";
@@ -315,7 +349,7 @@ export async function bootstrapAdmin(db: PrismaClient): Promise<{ created: boole
     const msg = e instanceof Error ? e.message : "";
     if (msg === "username already exists") {
       const existing = await db.user.findUnique({ where: { username: "admin" } });
-      if (existing) {
+      if (existing && !existing.deletedAt) {
         await db.user.update({
           where: { id: existing.id },
           data: { role: "admin", active: true, disabledAt: null },

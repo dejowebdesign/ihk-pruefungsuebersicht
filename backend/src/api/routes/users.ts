@@ -89,16 +89,18 @@ users.patch("/:id", async (c) => {
 });
 
 /**
- * Deactivation, not a hard delete: exams, ratings and history stay intact and
- * the last active administrator can never be removed.
+ * Soft delete: set `deletedAt`, deactivate and revoke sessions. The row and
+ * every exam/history reference stay intact. The service also rejects deleting
+ * one's own account or the last active administrator.
  */
 users.delete("/:id", async (c) => {
   const id = c.req.param("id");
   if (!(await getUser(prisma(), id))) return apiError(c, 404, "user not found");
+  const identity = c.get("identity");
   try {
-    const user = await removeUser(prisma(), id);
+    const user = await removeUser(prisma(), id, identity?.userId ?? null);
     return c.json({ user });
   } catch (e) {
-    return apiError(c, 400, e instanceof Error ? e.message : "could not deactivate user");
+    return apiError(c, 400, e instanceof Error ? e.message : "could not delete user");
   }
 });

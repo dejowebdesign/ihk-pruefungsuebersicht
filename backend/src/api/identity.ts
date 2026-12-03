@@ -163,7 +163,8 @@ export const adminGuard: MiddlewareHandler<{ Variables: AuthVariables }> = async
   if (!adminAuthConfigured()) {
     let hasAdminUser = false;
     try {
-      hasAdminUser = (await prisma().user.count({ where: { role: "admin", active: true } })) > 0;
+      hasAdminUser =
+        (await prisma().user.count({ where: { role: "admin", active: true, deletedAt: null } })) > 0;
     } catch {
       hasAdminUser = false;
     }

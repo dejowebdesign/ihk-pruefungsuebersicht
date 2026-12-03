@@ -475,15 +475,25 @@ describe("examiner management by the admin", () => {
     examinerCookie = cookie;
   });
 
-  it("DELETE deactivates (soft) instead of destroying the row", async () => {
-    const res = await app.request(`/api/users/${examinerId}`, {
+  it("DELETE soft-deletes instead of destroying the row", async () => {
+    const created = await app.request("/api/users", {
+      method: "POST",
+      headers: { ...adminToken(), "Content-Type": "application/json" },
+      body: JSON.stringify({ username: "delete-target", password: EXAMINER_PW, role: "examiner" }),
+    });
+    expect(created.status).toBe(201);
+    const target = ((await created.json()) as { user: { id: string } }).user;
+
+    const res = await app.request(`/api/users/${target.id}`, {
       method: "DELETE",
       headers: adminToken(),
     });
     expect(res.status).toBe(200);
-    expect((await res.json()).user.active).toBe(false);
-    const row = await client.user.findUnique({ where: { id: examinerId } });
-    expect(row).toBeTruthy(); // still present, just deactivated
+    expect(((await res.json()) as { user: { active: boolean } }).user.active).toBe(false);
+    const row = await client.user.findUnique({ where: { id: target.id } });
+    expect(row).toBeTruthy(); // still present, soft-deleted
+    expect(row!.active).toBe(false);
+    expect(row!.deletedAt).toBeInstanceOf(Date);
   });
 
   it("only admins may manage users (examiner → 403, anonymous → 401)", async () => {
