@@ -23,6 +23,7 @@ import {
 import { ORAL_TOTAL_WEIGHT, normalizeThemeName } from "./themes";
 import { advanceRotation } from "./rotation";
 import { isSeedQuestion } from "./seed";
+import { startExamTiming } from "./timer";
 
 /** Current grading model. Exams created now use the weighted percentage model. */
 export const SCORING_VERSION_PERCENT = 2;
@@ -149,6 +150,10 @@ export async function createExam(
   }));
   if (pool.length === 0) throw new Error("oral question pool is empty — run seed first");
   const perTheme = groupByTheme(pool);
+  const status = input.status ?? "draft";
+  // Creating an in-progress exam is the actual start. A draft has no running
+  // clock; it starts when it later transitions to in_progress.
+  const timing = status === "in_progress" ? startExamTiming() : null;
 
   // Persist candidate + exam + questions atomically. The rotation is advanced
   // inside this transaction: on failure it rolls back (no burnt slot).
@@ -176,7 +181,9 @@ export async function createExam(
           userId: input.userId ?? null,
           examDate: input.examDate ? new Date(input.examDate) : null,
           examiner: input.examiner ?? null,
-          status: input.status ?? "draft",
+          status,
+          startedAt: timing?.startedAt ?? null,
+          expiresAt: timing?.expiresAt ?? null,
           scoringVersion: SCORING_VERSION_PERCENT,
           maxPoints: ORAL_TOTAL_WEIGHT,
         },
@@ -244,9 +251,16 @@ export async function rateQuestion(
     });
 
     // Keep exam status moving: any rating ⇒ in_progress (unless completed).
+    // The first transition also starts the absolute 15-minute clock.
     const exam = await tx.oralExam.findUnique({ where: { id: examId } });
     if (exam && exam.status === "draft") {
-      await tx.oralExam.update({ where: { id: examId }, data: { status: "in_progress" } });
+      await tx.oralExam.update({
+        where: { id: examId },
+        data: {
+          status: "in_progress",
+          ...(exam.startedAt ? {} : startExamTiming()),
+        },
+      });
     }
   });
   await recomputeScore(db, examId);
@@ -462,12 +476,23 @@ export async function updateExam(
   examId: string,
   input: { examDate?: string | null; examiner?: string | null; status?: ExamStatus },
 ): Promise<void> {
+  const current = await db.oralExam.findUnique({
+    where: { id: examId },
+    select: { status: true, startedAt: true },
+  });
+  if (!current) throw new Error("exam not found");
+
   const data: Record<string, unknown> = {};
   if (input.examDate !== undefined) data.examDate = input.examDate ? new Date(input.examDate) : null;
   if (input.examiner !== undefined) data.examiner = input.examiner ?? null;
   if (input.status !== undefined) {
     data.status = input.status;
     if (input.status === "completed") data.completedAt = new Date();
+    // Start the clock only on the first transition into in_progress. Repeated
+    // PATCHes (or a metadata edit) must never reset a running timer.
+    if (input.status === "in_progress" && current.status !== "in_progress" && !current.startedAt) {
+      Object.assign(data, startExamTiming());
+    }
   }
   await db.oralExam.update({ where: { id: examId }, data });
   if (input.status) await recomputeScore(db, examId);

@@ -230,6 +230,9 @@ export interface OralExam {
   examDate: string | null;
   examiner: string | null;
   status: "draft" | "in_progress" | "completed";
+  /** Absolute server timestamps for the running 15-minute timer. */
+  startedAt?: string | null;
+  expiresAt?: string | null;
   createdAt: string;
   updatedAt: string;
   completedAt: string | null;

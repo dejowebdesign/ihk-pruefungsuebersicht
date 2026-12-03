@@ -796,3 +796,32 @@ width, shadow `0 6px 16px -8px / 0 2px 6px`, nav pills 40px tall / 10px radius /
   `oral-completed-pagination.test.tsx` (+4) covers header order, different/
   missing names, page-2 assignments and the absent column in the running table.
   Backend 467 / frontend 276, frontend build ✓.
+
+## Phase 18 — 15-Minuten-Countdown für laufende Prüfungen (DONE)
+
+- **Start mechanism:** the overview form creates the exam with
+  `status: "in_progress"`; that is the actual start. `createExam()` now writes
+  `startedAt = now` and `expiresAt = now + 15 min` in the same transaction.
+  A `draft` has no clock; the first transition to `in_progress` (PATCH or the
+  first rating) starts it. Repeated PATCHes/ratings never reset an existing
+  `startedAt`.
+- **Storage:** additive migration `20261204000000_oral_exam_timer` adds nullable
+  `OralExam.startedAt` / `OralExam.expiresAt`. No historical row is rewritten.
+- **Historical in-progress rows without timing:** the read API derives a stable
+  fallback `startedAt = createdAt`, `expiresAt = createdAt + 15 min` via
+  `backend/src/oral/timer.ts` (`effectiveExamTiming`/`withExamTiming`). The list
+  and detail endpoints both apply it; a reload therefore cannot jump back to
+  15:00. Draft/completed exams get no running clock.
+- **Frontend:** `frontend/src/components/ExamCountdown.tsx` renders in the
+  `oral-take__card` top-right meta row. It is driven by absolute `expiresAt`
+  (`frontend/src/lib/countdown.ts`), shows `MM:SS`, ticks once per second and
+  clears its single interval at `00:00`/unmount. Colours: neutral > 05:00,
+  warning 05:00–01:01, danger ≤ 01:00 (red stays at 00:00).
+- Expiry never auto-completes or deletes an exam; manual completion and PDF are
+  unchanged. The timer is presentation-only and does not touch scoring.
+- Tests: `backend/tests/oral-timer.test.ts` (6: start, draft transition,
+  rating transition, independent timestamps, historical fallback, expiry/manual
+  completion/PDF) + `oral-timer-migration.test.ts` (additive migration).
+  Frontend `oral-exam-timer.test.tsx` (10: format/boundaries, tick, stop,
+  rerender/remount, independent instances, cleanup) and two detail-page tests.
+  Backend 474 / frontend 288, frontend build ✓.

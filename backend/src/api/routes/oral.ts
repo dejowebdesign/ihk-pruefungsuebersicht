@@ -36,6 +36,7 @@ import { isRating, scoreExam, type Rating } from "../../oral/scoring";
 import { ORAL_QUESTIONS_PER_EXAM, normalizeThemeName } from "../../oral/themes";
 import { seedOralPool } from "../../oral/seed";
 import { defaultExaminerName } from "../../oral/examiner-name";
+import { withExamTiming } from "../../oral/timer";
 import { loadExamReport, buildExamReportPdf, reportFileName } from "../../oral/pdf";
 
 export const oral = new Hono<{ Variables: AuthVariables }>();
@@ -244,7 +245,9 @@ oral.get("/exams", async (c) => {
     }),
     prisma().oralExam.count({ where }),
   ]);
-  return c.json(paginated(items, total, p));
+  // Derive stable timing for historical in-progress rows that predate the
+  // startedAt/expiresAt columns; stored values are returned unchanged.
+  return c.json(paginated(items.map(withExamTiming), total, p));
 });
 
 // ---- read: single exam ----
@@ -292,7 +295,7 @@ oral.get("/exams/:id", async (c) => {
     },
   }));
 
-  return c.json({ ...exam, items, breakdown });
+  return c.json({ ...withExamTiming(exam), items, breakdown });
 });
 
 // ---- read: score (read-only — never recomputes/writes) ----
