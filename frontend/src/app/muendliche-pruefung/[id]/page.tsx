@@ -14,6 +14,7 @@ import { useIdentity } from "@/lib/use-identity";
 import { canManageExams } from "@/lib/auth";
 import { formatPercent, formatOverallPercent } from "@/lib/format";
 import { ResultView } from "@/components/OralResultView";
+import { ExamCountdown } from "@/components/ExamCountdown";
 
 const RATINGS: OralRating[] = ["richtig", "teilweise richtig", "falsch"];
 const RATING_LABEL: Record<OralRating, string> = {
@@ -242,6 +243,7 @@ export default function OralExamPage({ params }: { params: { id: string } }) {
           onComplete={completeExam}
           completing={completing}
           livePercent={livePercent}
+          expiresAt={exam.status === "in_progress" ? exam.expiresAt ?? null : null}
         />
       ) : (
         <div className="oral-card">Diese Prüfung hat keine Fragen.</div>
@@ -296,6 +298,7 @@ function ExamTaker(props: {
   onComplete: () => void;
   completing: boolean;
   livePercent: number;
+  expiresAt: string | null;
 }) {
   const {
     item,
@@ -308,6 +311,7 @@ function ExamTaker(props: {
     livePercent,
     onReplace,
     replacing,
+    expiresAt,
   } = props;
   const progress = Math.round(((index + 1) / total) * 100);
   return (
@@ -319,9 +323,12 @@ function ExamTaker(props: {
       </div>
 
       <div className="oral-card oral-take__card">
-        <div>
-          <span className="oral-take__theme">{item.themeName}</span>
-          <span className="oral-take__weight">Gewichtung: {item.weight} %</span>
+        <div className="oral-take__meta">
+          <div>
+            <span className="oral-take__theme">{item.themeName}</span>
+            <span className="oral-take__weight">Gewichtung: {item.weight} %</span>
+          </div>
+          <ExamCountdown expiresAt={expiresAt} />
         </div>
         <div className="oral-take__question-row">
           <div className="oral-take__question">{item.question.question}</div>

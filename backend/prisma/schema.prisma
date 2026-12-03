@@ -375,6 +375,11 @@ model OralExam {
   examDate     DateTime?
   examiner     String?
   status       String    @default("draft") // draft | in_progress | completed
+  // Absolute server timestamps for the 15-minute oral-exam countdown. Null for
+  // draft exams and for historical rows created before the timer existed; the
+  // read API derives a stable fallback from createdAt for old in-progress rows.
+  startedAt    DateTime?
+  expiresAt    DateTime?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
   completedAt  DateTime?

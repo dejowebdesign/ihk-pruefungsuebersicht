@@ -207,6 +207,31 @@ describe("completed exam — full question review", () => {
     expect(orders).toEqual(Array.from({ length: 13 }, (_, i) => i + 1));
   });
 
+  it("renders the countdown inside a running exam card", async () => {
+    const startedAt = new Date().toISOString();
+    const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
+    mockApi(
+      makeExam({
+        status: "in_progress",
+        result: null,
+        completedAt: null,
+        startedAt,
+        expiresAt,
+      }),
+    );
+    await renderExamPage();
+
+    const timer = screen.getByRole("timer");
+    expect(timer.textContent).toMatch(/^\d{2}:\d{2}$/);
+    expect(timer.className).toMatch(/\boral-timer--(neutral|warning|danger)\b/);
+  });
+
+  it("does not show a countdown on a completed exam", async () => {
+    mockApi(makeExam());
+    await renderExamPage();
+    expect(screen.queryByRole("timer")).toBeNull();
+  });
+
   it("does not leak the Musterlösung into a running (not completed) exam", async () => {
     mockApi(makeExam({ status: "in_progress", result: null, completedAt: null }));
     await renderExamPage();
