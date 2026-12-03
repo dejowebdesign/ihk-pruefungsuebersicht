@@ -210,6 +210,81 @@ describe("completed exam pagination", () => {
     expect(within(rows[2]).getByText("Fertig 11")).toBeInTheDocument();
   });
 
+  it("shows the examiner column between candidate and completion date", async () => {
+    await renderPage({ completed: makeCompleted(2) });
+
+    const headers = within(completedTable())
+      .getAllByRole("columnheader")
+      .map((h) => h.textContent);
+    expect(headers).toEqual([
+      "Prüfling",
+      "Dozent / Prüfer",
+      "Abgeschlossen",
+      "Ergebnis",
+      "Status",
+      "",
+    ]);
+  });
+
+  it("renders different examiners and the fallback for a missing assignment", async () => {
+    const completed = [
+      exam({
+        id: "done-chris",
+        candidate: { id: "cand-chris", name: "Chris Prüfling" },
+        examiner: "Chris B.",
+        completedAt: "2026-08-19T12:00:00.000Z",
+      }),
+      exam({
+        id: "done-nesrin",
+        candidate: { id: "cand-nesrin", name: "Nesrin Prüfling" },
+        examiner: "Dejan Popovic",
+        completedAt: "2026-08-19T11:00:00.000Z",
+      }),
+      exam({
+        id: "done-old",
+        candidate: { id: "cand-old", name: "Alte Prüfung" },
+        examiner: null,
+        completedAt: "2026-08-19T10:00:00.000Z",
+      }),
+      exam({
+        id: "done-blank",
+        candidate: { id: "cand-blank", name: "Leere Zuordnung" },
+        examiner: "   ",
+        completedAt: "2026-08-19T09:00:00.000Z",
+      }),
+    ];
+    await renderPage({ completed });
+
+    const rows = within(completedTable()).getAllByRole("row");
+    expect(within(rows[1]).getByText("Chris B.").closest("td")).toHaveClass("oral-examiner");
+    expect(within(rows[2]).getByText("Dejan Popovic")).toBeInTheDocument();
+    expect(within(rows[3]).getByText("Nicht hinterlegt")).toBeInTheDocument();
+    expect(within(rows[4]).getByText("Nicht hinterlegt")).toBeInTheDocument();
+  });
+
+  it("keeps examiner assignments correct on page 2", async () => {
+    const completed = makeCompleted(12).map((e, i) => ({
+      ...e,
+      examiner: `Prüfer ${String(i + 1).padStart(2, "0")}`,
+    }));
+    await renderPage({ completed });
+    const user = userEvent.setup();
+
+    expect(screen.getByText("Prüfer 12")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Seite 2" }));
+
+    expect(await screen.findByText("Prüfer 02")).toBeInTheDocument();
+    expect(screen.getByText("Prüfer 01")).toBeInTheDocument();
+    expect(screen.queryByText("Prüfer 12")).not.toBeInTheDocument();
+  });
+
+  it("does not add the examiner column to the running-exams table", async () => {
+    await renderPage({ completed: makeCompleted(1), active: [activeExam(1)] });
+
+    const live = screen.getByRole("table", { name: "Laufende Prüfungen" });
+    expect(within(live).queryByRole("columnheader", { name: "Dozent / Prüfer" })).toBeNull();
+  });
+
   it("loads the next 10 exams on page 2", async () => {
     const state = await renderPage({ completed: makeCompleted(37) });
     const user = userEvent.setup();

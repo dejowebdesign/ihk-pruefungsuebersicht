@@ -772,3 +772,27 @@ width, shadow `0 6px 16px -8px / 0 2px 6px`, nav pills 40px tall / 10px radius /
   migration preserves an existing user. Frontend
   `tests/users-admin-delete.test.tsx` (7) covers confirmation/cancel/success/
   error/self/last-admin/list-error states. Backend 462 / frontend 272, build ✓.
+
+## Phase 17 — Dozent/Prüfer in abgeschlossenen Prüfungen (DONE)
+
+- **No schema or API change was needed.** `OralExam.examiner` has existed since
+  Phase 8/15 and is written at creation from the explicit form value (or the
+  server-derived default). The exam-list endpoint already returns the full
+  `OralExam` row, so `examiner` is part of every paginated item.
+- The completed overview renders a **`Dozent / Prüfer`** column between
+  `Prüfling` and `Abgeschlossen`. The shared `ExamTable` takes `showExaminer`
+  (only the completed table sets it), so the running-exams table keeps its
+  existing five columns.
+- `exam.examiner?.trim()` is displayed; `null`, missing or whitespace-only
+  historical values render **`Nicht hinterlegt`** in the muted style. No current
+  session user is substituted.
+- `.oral-examiner` keeps long free-text names complete by wrapping
+  (`overflow-wrap: anywhere`, `word-break: break-word`, `min-width: 9rem`,
+  `max-width: 20rem`). The existing `.table-scroll` still handles narrow
+  viewports; all row actions and PDF links are untouched.
+- Tests: `backend/tests/oral-examiner-list.test.ts` (5) covers API creation with
+  an explicit examiner, DB persistence, list exposure, two different examiners,
+  historical null, pagination assignments, details and PDF. Frontend
+  `oral-completed-pagination.test.tsx` (+4) covers header order, different/
+  missing names, page-2 assignments and the absent column in the running table.
+  Backend 467 / frontend 276, frontend build ✓.
