@@ -19,7 +19,8 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev --name init",
     "db:studio": "prisma studio",
-    "dedupe:case-examples": "tsx src/scripts/dedupe-case-examples.ts"
+    "dedupe:case-examples": "tsx src/scripts/dedupe-case-examples.ts",
+    "report:exam-focus": "tsx src/scripts/report-exam-focus.ts"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

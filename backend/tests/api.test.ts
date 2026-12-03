@@ -138,6 +138,34 @@ describe("IHK detail", () => {
     expect(body.importRun.startedAt).toBeTruthy();
   });
 
+  it("exposes every structured exam-focus value on the detail endpoint", async () => {
+    const res = await req(`/api/ihk/${ihkAachenId}`);
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.examFocus).toBeTruthy();
+    expect(body.examFocus.mainFocusRaw).toBe("RdöSuO, BGB, StGB/StPO");
+    expect(body.examFocus.mainFocus).toEqual(["RdöSuO", "BGB", "StGB/StPO"]);
+    expect(body.examFocus.topics).toHaveLength(9);
+    expect(body.examFocus.topics[0]).toMatchObject({
+      name: "RdöSuO",
+      riskLevel: 3,
+      riskLabel: "Mittel",
+      riskRaw: "🟠 3",
+    });
+    expect(body.examFocus.topics[0].reason).toBeTruthy();
+    expect(body.examFocus.weights).toHaveLength(6);
+    expect(body.examFocus.weights[0]).toMatchObject({
+      area: "Strafrecht",
+      metric: "Gewichtung",
+      weightRaw: "🔴🔴🔴🔴",
+      weightLevel: 4,
+      trend: "Starker Fokus auf saubere Definitionen.",
+    });
+    // Raw JSON columns are an implementation detail and must not leak.
+    expect(body.examFocus.mainFocusItemsJson).toBeUndefined();
+    expect(body.examFocus.parseWarnings).toBeUndefined();
+  });
+
   it("404 for unknown id", async () => {
     const res = await req("/api/ihk/nonexistent-id");
     expect(res.status).toBe(404);

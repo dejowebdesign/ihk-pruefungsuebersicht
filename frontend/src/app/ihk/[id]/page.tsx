@@ -6,6 +6,7 @@ import { SkpBadge } from "@/components/Badge";
 import { DisplayValue } from "@/components/display";
 import { SkeletonGrid, SkeletonLine } from "@/components/Skeleton";
 import { ErrorState } from "@/components/States";
+import { ExamFocusSection } from "@/components/ExamFocusSection";
 
 function formatDateTime(iso: string): string {
   try {
@@ -120,6 +121,8 @@ export default function IhkDetailPage({ params }: { params: { id: string } }) {
         <InfoTile label="Ko-Fallbeispiel" value={ihk.koFallbeispiel} />
         <InfoTile label="Notizen erlaubt" value={ihk.notizen} />
       </div>
+
+      <ExamFocusSection focus={ihk.examFocus} />
 
       <div className="section-h" style={{ marginTop: 28 }}>
         <h2 className="section-h__title">Kontakt</h2>
