@@ -161,6 +161,11 @@ describe("api client", () => {
     expect(url).toBe("/api/users/u1");
     expect(init.method).toBe("PATCH");
     expect(JSON.parse(init.body as string)).toEqual({ active: false });
+
+    await api.deleteUser("u1");
+    const [deleteUrl, deleteInit] = spy.mock.calls[2] as [string, RequestInit];
+    expect(deleteUrl).toBe("/api/users/u1");
+    expect(deleteInit.method).toBe("DELETE");
   });
 
   it("oralPool sends search and theme filter params", async () => {

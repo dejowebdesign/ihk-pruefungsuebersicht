@@ -34,6 +34,10 @@ export default function UsersPage() {
   const [busy, setBusy] = useState(false);
   const [rowError, setRowError] = useState<string | null>(null);
 
+  // deletion
+  const [pendingDelete, setPendingDelete] = useState<ManagedUser | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -53,6 +57,8 @@ export default function UsersPage() {
 
   const activeAdmins = users.filter((u) => u.role === "admin" && u.active);
   const isLastAdmin = (u: ManagedUser) => activeAdmins.length <= 1 && u.role === "admin" && u.active;
+  const isSelf = (u: ManagedUser) =>
+    me?.id ? me.id === u.id : me?.username === u.username;
 
   async function createUser(e: React.FormEvent) {
     e.preventDefault();
@@ -94,6 +100,24 @@ export default function UsersPage() {
     }
   }
 
+  async function deleteUser(u: ManagedUser) {
+    setRowError(null);
+    setNotice(null);
+    setDeleting(true);
+    try {
+      await api.deleteUser(u.id);
+      setNotice(`Benutzer „${u.username}“ wurde gelöscht.`);
+      await load();
+    } catch (e: unknown) {
+      setRowError(
+        e instanceof ApiClientError ? e.message : "Benutzer konnte nicht gelöscht werden.",
+      );
+    } finally {
+      setDeleting(false);
+      setPendingDelete(null);
+    }
+  }
+
   async function submitReset() {
     if (!resetting) return;
     setResetError(null);
@@ -120,7 +144,9 @@ export default function UsersPage() {
       <div className="section-h">
         <div>
           <h1 className="section-h__title">Benutzerverwaltung</h1>
-          <p className="muted">Prüferkonten anlegen, Passwörter zurücksetzen, Konten deaktivieren.</p>
+          <p className="muted">
+            Prüferkonten anlegen, Passwörter zurücksetzen, Konten deaktivieren oder löschen.
+          </p>
         </div>
         <Link className="btn btn--ghost" href="/admin">
           ← Zur Verwaltung
@@ -237,6 +263,24 @@ export default function UsersPage() {
                         >
                           {u.active ? "Deaktivieren" : "Aktivieren"}
                         </button>
+                        <button
+                          type="button"
+                          className="btn btn--danger-ghost btn--sm"
+                          disabled={busy || deleting || isSelf(u) || isLastAdmin(u)}
+                          title={
+                            isSelf(u)
+                              ? "Das eigene Konto kann nicht gelöscht werden."
+                              : isLastAdmin(u)
+                                ? "Das letzte aktive Administratorkonto kann nicht gelöscht werden."
+                                : undefined
+                          }
+                          onClick={() => {
+                            setRowError(null);
+                            setPendingDelete(u);
+                          }}
+                        >
+                          Löschen
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -295,6 +339,25 @@ export default function UsersPage() {
               Das Konto bleibt erhalten und kann jederzeit wieder aktiviert werden.
             </p>
           </>
+        }
+      />
+
+      <ConfirmDialog
+        open={pendingDelete !== null}
+        danger
+        busy={deleting}
+        title="Benutzer löschen?"
+        confirmLabel="Benutzer löschen"
+        onConfirm={() => pendingDelete && void deleteUser(pendingDelete)}
+        onCancel={() => {
+          if (!deleting) setPendingDelete(null);
+        }}
+        message={
+          <p>
+            Möchtest du den Benutzer <strong>{pendingDelete?.username}</strong> wirklich löschen?
+            Das Konto wird dauerhaft deaktiviert und aus der normalen Benutzerverwaltung entfernt.
+            Historische Prüfungsdaten bleiben erhalten.
+          </p>
         }
       />
     </div>

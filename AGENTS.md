@@ -736,3 +736,39 @@ width, shadow `0 6px 16px -8px / 0 2px 6px`, nav pills 40px tall / 10px radius /
   API-Total 604; zweiter Start ohne erneute Migration/Seed. Backend-`tsc` hat
   103 vorbestehende Fehler in unabhängigen Dateien, keiner in den geänderten
   Dateien.
+
+## Phase 16 — Benutzer löschen (Soft Delete, DONE)
+
+- **`User.deletedAt`** (Migration `20261203000000_user_deleted_at`) is the
+  soft-delete marker. Additive: existing users keep every field and start with
+  `NULL`; no row is ever physically deleted.
+- **`DELETE /api/users/:id`** (admin-only at both the central
+  `access-policy.ts` gate and `requireAdmin`) now sets `deletedAt`, `active=false`
+  and `disabledAt`, and revokes all sessions in one transaction. `removeUser()`
+  takes the session actor id so an admin cannot delete themselves; the service
+  also refuses the last active, non-deleted admin. The legacy ADMIN_TOKEN has no
+  user row, so it can never be the "self" case but is still subject to the
+  last-admin guard.
+- **Deleted users disappear from** `listUsers()` and `getUser()`, so they are
+  absent from `/api/users`, `/api/users/:id` and the admin table. `PATCH
+  active:true` cannot resurrect them (404), and `setActive`/`setRole`/
+  `setPassword` reject deleted rows in the service layer.
+- **Access is blocked** in `authenticate()` and `resolveSession()` via an
+  explicit `deletedAt` check (not only `active`), so an accidentally reactivated
+  row still cannot log in or use a session. `activeAdminCount`, `adminGuard` and
+  `bootstrapAdmin` ignore deleted rows; bootstrap never adopts/reactivates a
+  deleted `admin`.
+- **History is untouched:** `OralExam.userId`, `OralExamQuestion` snapshots,
+  ratings, answers and PDF data keep their references. Repeated DELETE returns
+  404 after the first success and leaves the row unchanged.
+- **Frontend** (`/admin/users`): a discreet red "Löschen" button per row opens
+  the shared `ConfirmDialog` with the required German text. Self and last active
+  admin are disabled with explanatory titles. Success refreshes the list and
+  shows a notice; errors stay visible without removing the row.
+- **Tests:** `backend/tests/user-delete.test.ts` (10) covers admin delete,
+  login/session blocking, list filtering, reactivation guard, idempotency,
+  historical exam preservation, examiner 403, self-delete and last-admin guard.
+  `backend/tests/user-deleted-at-migration.test.ts` verifies the additive
+  migration preserves an existing user. Frontend
+  `tests/users-admin-delete.test.tsx` (7) covers confirmation/cancel/success/
+  error/self/last-admin/list-error states. Backend 462 / frontend 272, build ✓.
