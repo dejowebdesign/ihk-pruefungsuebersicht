@@ -119,6 +119,7 @@ model IhkLocation {
 
   changeRecords            ChangeRecord[]
   semantics                IhkSemantics[]
+  examFocus                IhkExamFocus?
   questions                Question[]
   caseExamples              CaseExample[]
 
@@ -126,6 +127,59 @@ model IhkLocation {
   @@unique([importRunId, ihkShortName])
   @@index([ihkShortName])
   @@index([sourceSheetId])
+}
+
+// Structured exam-focus data from each city sheet. Kept separate from the
+// generic IhkSemantics key/value rows so risk and weighting never get mixed.
+model IhkExamFocus {
+  id                 String      @id @default(cuid())
+  ihkLocationId      String      @unique
+  ihkLocation        IhkLocation @relation(fields: [ihkLocationId], references: [id], onDelete: Cascade)
+
+  // "Hauptschwerpunkte" (raw C value) and its comma/semicolon separated items.
+  mainFocusRaw       String?
+  mainFocusItemsJson String?
+  sourceSheetName    String?
+  sourceRowNumber    Int?
+  // JSON array of parser warnings (missing/unreadable table, unreadable cell).
+  parseWarnings      String?
+  createdAt          DateTime    @default(now())
+
+  topics             IhkExamTopic[]
+  weights            IhkExamWeight[]
+
+  @@index([ihkLocationId])
+}
+
+model IhkExamTopic {
+  id              String       @id @default(cuid())
+  examFocusId     String
+  examFocus       IhkExamFocus @relation(fields: [examFocusId], references: [id], onDelete: Cascade)
+  name            String
+  riskLevel       Int?
+  riskRaw         String?
+  reason          String?
+  sortOrder       Int
+  sourceRowNumber Int?
+
+  @@unique([examFocusId, sortOrder])
+  @@index([examFocusId])
+}
+
+model IhkExamWeight {
+  id              String       @id @default(cuid())
+  examFocusId     String
+  examFocus       IhkExamFocus @relation(fields: [examFocusId], references: [id], onDelete: Cascade)
+  area            String
+  metric          String       // original header: "Gewichtung" or "Wahrscheinlichkeit"
+  weightRaw       String?
+  weightLevel     Int?
+  trend           String?
+  sortOrder       Int
+  sourceRowNumber Int?
+
+  @@unique([examFocusId, sortOrder])
+  @@index([examFocusId])
 }
 
 // Master_Fragen_Muendlich — 244 rows, 10 cols.

@@ -61,6 +61,18 @@
   --danger-soft: #f2ddd9;
   --danger-contrast: #ffffff; /* 7.1:1 on --danger */
 
+  /* Exam-risk stages 1..5. The numeric stage and its text label are always
+     rendered together, so colour is never the only signal. */
+  --risk-1: #2e7d4f;
+  --risk-2: #5a8f2a;
+  --risk-3: #a97700;
+  --risk-4: #c15b00;
+  --risk-5: #b3261e;
+  --risk-unknown: var(--text-faint);
+  /* Weight is a separate, neutral blue scale — never derived from risk. */
+  --weight-fill: #3f6f9c;
+  --weight-track: #d3d8dd;
+
   --radius: 12px;
   --radius-sm: 8px;
   --radius-lg: 18px;
@@ -203,6 +215,15 @@
   --danger: #f08a73;
   --danger-soft: #2b1713;
   --danger-contrast: #0c1319;
+
+  --risk-1: #5fd39a;
+  --risk-2: #9ed36a;
+  --risk-3: #f0c65a;
+  --risk-4: #ff9b54;
+  --risk-5: #ff7b72;
+  --risk-unknown: var(--text-faint);
+  --weight-fill: #7fb2de;
+  --weight-track: #2f3a47;
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
@@ -1309,6 +1330,192 @@ p.state {
   color: var(--text-muted);
   font-size: 0.87rem;
   flex-wrap: wrap;
+}
+
+/* ── exam focus (IHK detail page) ────────────────────────────────────────── */
+.exam-focus {
+  margin-top: 28px;
+}
+.exam-focus__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.exam-focus__panel {
+  background: var(--bg-solid);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+  min-width: 0;
+}
+.exam-focus__heading {
+  margin: 0 0 12px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+.exam-focus__empty {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+.focus-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.focus-chip {
+  background: var(--primary-soft);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 5px 10px;
+}
+.focus-topics,
+.focus-weights {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.focus-topic,
+.focus-weight {
+  min-width: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.focus-topic:first-child,
+.focus-weight:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.focus-topic__head,
+.focus-weight__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.focus-topic__name,
+.focus-weight__name {
+  color: var(--text);
+  font-size: 0.93rem;
+  font-weight: 650;
+}
+.focus-risk {
+  --risk-color: var(--risk-unknown);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 8px;
+  border: 1px solid var(--risk-color);
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  color: var(--text);
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.focus-risk--1 { --risk-color: var(--risk-1); }
+.focus-risk--2 { --risk-color: var(--risk-2); }
+.focus-risk--3 { --risk-color: var(--risk-3); }
+.focus-risk--4 { --risk-color: var(--risk-4); }
+.focus-risk--5 { --risk-color: var(--risk-5); }
+.focus-scale {
+  display: inline-flex;
+  gap: 2px;
+}
+.focus-scale__segment {
+  width: 8px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--border);
+}
+.focus-scale__segment.is-filled {
+  background: var(--risk-color);
+}
+.focus-topic__reason {
+  margin: 8px 0 0;
+  color: var(--text-muted);
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+.focus-topic__reason-details {
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: 0.86rem;
+}
+.focus-topic__reason-details summary {
+  color: var(--primary);
+  cursor: pointer;
+  font-weight: 600;
+}
+.focus-weight__level {
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+.weight-scale {
+  display: flex;
+  gap: 3px;
+  margin-top: 8px;
+  max-width: 260px;
+}
+.weight-scale__segment {
+  flex: 1;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--weight-track);
+}
+.weight-scale__segment.is-filled {
+  background: var(--weight-fill);
+}
+.focus-weight__raw {
+  display: block;
+  margin-top: 6px;
+  color: var(--text-faint);
+  font-size: 0.72rem;
+}
+.focus-weight__trend {
+  margin: 7px 0 0;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+.focus-weight__trend-label {
+  color: var(--text);
+  font-weight: 650;
+}
+@media (min-width: 760px) {
+  .exam-focus__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .exam-focus__panel--main {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 560px) {
+  .exam-focus__panel {
+    padding: 16px;
+  }
+  .focus-topic__head,
+  .focus-weight__head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .focus-risk {
+    white-space: normal;
+  }
 }
 
 /* ── footer ─────────────────────────────────────────────────────────────── */

@@ -80,6 +80,40 @@ export interface IhkLocation {
   sourceSheetId: string;
 }
 
+export interface IhkExamFocusTopic {
+  id: string;
+  name: string;
+  riskLevel: number | null;
+  riskLabel: string | null;
+  riskRaw: string | null;
+  reason: string | null;
+  sortOrder: number;
+  sourceRowNumber: number | null;
+}
+
+export interface IhkExamFocusWeight {
+  id: string;
+  area: string;
+  /** Original table header: "Gewichtung" or "Wahrscheinlichkeit". */
+  metric: string;
+  weightRaw: string | null;
+  weightLevel: number | null;
+  trend: string | null;
+  sortOrder: number;
+  sourceRowNumber: number | null;
+}
+
+export interface IhkExamFocus {
+  id: string;
+  sourceSheetName: string | null;
+  sourceRowNumber: number | null;
+  mainFocusRaw: string | null;
+  mainFocus: string[];
+  warnings: string[];
+  topics: IhkExamFocusTopic[];
+  weights: IhkExamFocusWeight[];
+}
+
 export interface IhkDetail extends IhkLocation {
   sourceSheet: {
     id: string;
@@ -93,6 +127,8 @@ export interface IhkDetail extends IhkLocation {
     finishedAt: string | null;
   };
   semantics: Array<{ field: string; value: string | null }>;
+  /** Absent in pre-migration responses/fixtures; null when no focus data exists. */
+  examFocus?: IhkExamFocus | null;
 }
 
 export interface Question {

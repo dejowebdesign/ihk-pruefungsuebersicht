@@ -12,6 +12,7 @@ import {
   normalizeQuestions,
 } from "../lib/normalize";
 import { caseExampleFingerprint } from "../lib/case-example-fingerprint";
+import { persistExamFocus } from "./exam-focus-persist";
 import type { SheetJson } from "../lib/types";
 import type { PrismaClient } from "@prisma/client";
 
@@ -27,6 +28,11 @@ export interface ImportResult {
   rawRows: number;
   semantics: number;
   changeCount: number;
+  /** Structured exam-focus rows (optional for older callers/fixtures). */
+  examFocusLocations?: number;
+  examFocusTopics?: number;
+  examFocusWeights?: number;
+  examFocusWarnings?: number;
   errors: string[];
   warnings: string[];
   importRunId: string | null;
@@ -85,6 +91,10 @@ export async function persistImport(
   let rawRows = 0;
   let semantics = 0;
   let changeCount = 0;
+  let examFocusLocations = 0;
+  let examFocusTopics = 0;
+  let examFocusWeights = 0;
+  let examFocusWarnings = 0;
   // One content key per import run. The source repeats several case examples
   // verbatim (with different masterIds); only the first copy is persisted.
   const seenCaseFingerprints = new Set<string>();
@@ -272,6 +282,19 @@ export async function persistImport(
       }
     }
 
+    // Parse + persist the structured focus blocks once per run, after all
+    // IhkLocation rows exist. This is additive and does not touch exam data.
+    const focusResult = await persistExamFocus(db, run.id, sheets);
+    examFocusLocations = focusResult.locations;
+    examFocusTopics = focusResult.topics;
+    examFocusWeights = focusResult.weights;
+    examFocusWarnings = focusResult.warnings;
+    if (focusResult.warnings > 0) {
+      warnings.push(
+        `${focusResult.warnings} exam-focus warning(s) — see IhkExamFocus.parseWarnings.`,
+      );
+    }
+
     // Detect added/removed IHKs (by short name) against the previous run.
     if (!opts.skipChangeDetection && previousRun) {
       changeCount += await detectAddedRemovedIhks(db, run.id, previousRun.id);
@@ -308,6 +331,10 @@ export async function persistImport(
       rawRows,
       semantics,
       changeCount,
+      examFocusLocations,
+      examFocusTopics,
+      examFocusWeights,
+      examFocusWarnings,
       errors,
       warnings,
       importRunId: run.id,
@@ -341,6 +368,10 @@ export async function persistImport(
       rawRows,
       semantics,
       changeCount,
+      examFocusLocations,
+      examFocusTopics,
+      examFocusWeights,
+      examFocusWarnings,
       errors,
       warnings,
       importRunId: run.id,

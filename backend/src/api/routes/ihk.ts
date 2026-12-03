@@ -5,6 +5,7 @@ import { Hono } from "hono";
 import { prisma } from "../../db/prisma";
 import type { Prisma } from "@prisma/client";
 import { apiError, latestSuccessRun, paginated, parsePagination, qStr } from "../helpers";
+import { riskLabel } from "../../lib/exam-focus";
 
 export const ihk = new Hono();
 
@@ -91,11 +92,60 @@ ihk.get("/:id", async (c) => {
       sourceSheet: { select: { id: true, originalName: true, sheetType: true, gid: true } },
       importRun: { select: { id: true, startedAt: true, finishedAt: true, source: true, snapshotVersion: true } },
       semantics: { select: { id: true, field: true, value: true, sourceRowNumber: true } },
+      examFocus: {
+        include: {
+          topics: { orderBy: { sortOrder: "asc" } },
+          weights: { orderBy: { sortOrder: "asc" } },
+        },
+      },
     },
   });
   if (!loc) return apiError(c, 404, "IHK location not found");
-  return c.json(loc);
+
+  const { examFocus, ...location } = loc;
+  const focus = examFocus
+    ? {
+        id: examFocus.id,
+        sourceSheetName: examFocus.sourceSheetName,
+        sourceRowNumber: examFocus.sourceRowNumber,
+        mainFocusRaw: examFocus.mainFocusRaw,
+        mainFocus: parseStringArray(examFocus.mainFocusItemsJson),
+        warnings: parseStringArray(examFocus.parseWarnings),
+        topics: examFocus.topics.map((topic) => ({
+          id: topic.id,
+          name: topic.name,
+          riskLevel: topic.riskLevel,
+          riskLabel: riskLabel(topic.riskLevel),
+          riskRaw: topic.riskRaw,
+          reason: topic.reason,
+          sortOrder: topic.sortOrder,
+          sourceRowNumber: topic.sourceRowNumber,
+        })),
+        weights: examFocus.weights.map((weight) => ({
+          id: weight.id,
+          area: weight.area,
+          metric: weight.metric,
+          weightRaw: weight.weightRaw,
+          weightLevel: weight.weightLevel,
+          trend: weight.trend,
+          sortOrder: weight.sortOrder,
+          sourceRowNumber: weight.sourceRowNumber,
+        })),
+      }
+    : null;
+
+  return c.json({ ...location, examFocus: focus });
 });
+
+function parseStringArray(value: string | null): string[] {
+  if (!value) return [];
+  try {
+    const parsed = JSON.parse(value);
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
 
 const IHK_LIST_SELECT = {
   id: true,

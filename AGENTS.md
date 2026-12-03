@@ -825,3 +825,91 @@ width, shadow `0 6px 16px -8px / 0 2px 6px`, nav pills 40px tall / 10px radius /
   Frontend `oral-exam-timer.test.tsx` (10: format/boundaries, tick, stop,
   rerender/remount, independent instances, cleanup) and two detail-page tests.
   Backend 474 / frontend 288, frontend build ✓.
+
+## Phase 13 — IHK exam-focus import + detail visualization (DONE)
+
+### Source analysis
+- The importer previously read only the generic `IhkSemantics` key/value pairs;
+  the city sheets' two real focus tables (Themengebiet/Risiko and
+  Bereich/Gewichtung) were never parsed, and the detail page never rendered
+  `semantics` at all. That is why no focus data was visible.
+- The snapshot's column G ("Top 5 Schwerpunktbereiche" / "Wahrscheinliche
+  Schwerpunktbereiche") is flattened by gviz into one space-separated string
+  (no newlines). It is therefore **not** split into focus items: doing so would
+  require guessing boundaries. Only the explicit `Hauptschwerpunkte` field
+  (column C) is used for the main-focus chips. 24 of 82 locations have it; the
+  other 58 correctly show "Nicht hinterlegt." The G block is never substituted
+  or used to invent focus areas.
+- Focus tables are header-driven, not row-position-driven:
+  - Themengebiet table: `Themengebiet` + `Risiko`, rows until blank /
+    `Risikostufe` / next table. Some sheets repeat the header with the legend
+    in column D; that duplicate is skipped.
+  - Weight table: `Bereich` + `Gewichtung` **or** `Wahrscheinlichkeit`, rows
+    until blank / `Risikostufe` / next table.
+- Risk cells are `🟢 1` … `🔴🔴 5`; risk level and label are kept separate.
+  Weight cells are qualitative `🔴` marks; the displayed stage is the actual
+  marker count (max 5). No percentage is derived from either table.
+- The third column of the topic table is kept as the topic reason; it is
+  labelled `TRENDENTWICKLUNG` on a few sheets, so the UI treats it as the
+  source note rather than a second table.
+- Explicit sheet→location aliases (no fuzzy matching):
+  `Lahn-Dill → Lahn-Dill + Wetzlar`, `Ludwigshafen → Pfalz(Ludwigshafen)`,
+  `VSW_Mainz → VSW Mainz`.
+
+### Data model and import
+- Additive migration `20261205000000_ihk_exam_focus` adds `IhkExamFocus`
+  (one per `IhkLocation`, `ihkLocationId` unique), `IhkExamTopic` and
+  `IhkExamWeight`. Existing IHK rows, questions, case examples, oral exams and
+  `OralExamQuestion` snapshots are untouched.
+- `backend/src/lib/exam-focus.ts` parses a city sheet;
+  `backend/src/importer/exam-focus-persist.ts` maps one parsed sheet to every
+  aliased location and replaces only that location's focus rows (idempotent).
+  `persist.ts` runs it once per import after all `IhkLocation` rows exist.
+- Current real snapshot totals: 82 focus rows, **549** unique topics + 9
+  Wetzlar alias copy = 558, **346** unique weights + 6 alias copy = 352.
+  24 locations have main focus, 62 have topics, 59 have weights, 44 have
+  reasons. 18 city sheets contain neither table (listed in the report).
+- `IhkExamFocus.parseWarnings` stores JSON warnings; missing tables are never
+  reported as successful data.
+- `backend/src/lib/exam-focus-report.ts` + `npm -w backend run report:exam-focus`
+  produce the coverage/missing/unparseable/empty-table report. The committed
+  output is `docs/ihk-exam-focus-import-report.md`.
+
+### API
+`GET /api/ihk/:id` now returns:
+```
+examFocus: {
+  mainFocusRaw, mainFocus: string[], warnings: string[],
+  topics: [{ name, riskLevel, riskLabel, riskRaw, reason, sortOrder }],
+  weights: [{ area, metric, weightRaw, weightLevel, trend, sortOrder }]
+}
+```
+or `null`. Raw JSON columns (`mainFocusItemsJson`, `parseWarnings`) are not
+exposed. No new auth rule was needed: detail endpoints are already
+authenticated for both roles; the focus data is read-only.
+
+### UI
+- `frontend/src/components/ExamFocusSection.tsx` renders on
+  `/ihk/[id]` directly after the general exam info and before Kontakt:
+  1. Hauptschwerpunkte chips (or "Nicht hinterlegt.")
+  2. Themengebiete with a five-segment risk bar, German label + `(n/5)`,
+     and the reason inline or in a `<details>` for long text.
+  3. Prüfungsgewichtung with a separate neutral blue five-segment bar,
+     the original `metric` (Gewichtung/Wahrscheinlichkeit), the actual stage,
+     the source raw value and the trend.
+- Risk colours are `--risk-1`…`--risk-5` in both themes; weight uses
+  `--weight-fill`, deliberately independent of risk. Colour is never the only
+  signal (numeric stage + label always shown).
+- Responsive at 760px (two-column topics/weights) and 560px (stacked headers).
+
+### Tests
+- `backend/tests/exam-focus.test.ts` — 14 parser cases (all five risk levels,
+  header variants, repeated header, missing/empty tables, aliases, no guessing).
+- `backend/tests/initial-import.test.ts` — real-import counts, Aachen values,
+  independent risk vs weight, aliases, missing-table warnings, no duplicates,
+  report, idempotent re-persist.
+- `backend/tests/api.test.ts` — detail endpoint exposes all values and hides
+  raw JSON columns.
+- `frontend/tests/ihk-exam-focus.test.tsx` — section order, all five risk
+  labels/segments, main-focus chips, weights/trend, long-reason disclosure,
+  missing fallback, CSS tokens in both themes.

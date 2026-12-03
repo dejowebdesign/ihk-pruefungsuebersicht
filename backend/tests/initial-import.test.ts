@@ -3,6 +3,9 @@ import { PrismaClient } from "@prisma/client";
 import { runInitialImport } from "../src/importer/initial-import";
 import type { ImportResult } from "../src/importer/initial-import";
 import { caseExampleFingerprint } from "../src/lib/case-example-fingerprint";
+import { buildExamFocusReport } from "../src/lib/exam-focus-report";
+import { persistExamFocus } from "../src/importer/exam-focus-persist";
+import { loadAllSheets } from "../src/lib/snapshot-loader";
 import { setPrismaClient, disconnectPrisma } from "../src/db/prisma";
 import os from "node:os";
 import path from "node:path";
@@ -125,4 +128,130 @@ describe("initial import (snapshot -> SQLite)", () => {
     const fields = sem.map((s) => s.field);
     expect(fields).toContain("Medium");
   });
+
+describe("structured exam focus (Hauptschwerpunkte, Risiko, Gewichtung)", () => {
+  it("reports the real import counts", () => {
+    expect(shared.examFocusLocations).toBe(82);
+    expect(shared.examFocusTopics).toBe(558);
+    expect(shared.examFocusWeights).toBe(352);
+    expect(shared.examFocusWarnings).toBeGreaterThan(0);
+  });
+
+  it("imports the Aachen focus values verbatim and keeps risk and weight separate", async () => {
+    const location = await client.ihkLocation.findFirst({
+      where: { importRunId: shared.importRunId!, ihkShortName: "Aachen" },
+      include: { examFocus: { include: { topics: true, weights: true } } },
+    });
+    expect(location?.examFocus).toBeTruthy();
+    const focus = location!.examFocus!;
+    expect(focus.mainFocusRaw).toBe("RdöSuO, BGB, StGB/StPO");
+    expect(JSON.parse(focus.mainFocusItemsJson!)).toEqual(["RdöSuO", "BGB", "StGB/StPO"]);
+    expect(focus.sourceSheetName).toBe("Aachen");
+    expect(focus.topics).toHaveLength(9);
+    const rdosuo = focus.topics.find((t) => t.name === "RdöSuO");
+    expect(rdosuo).toMatchObject({
+      riskLevel: 3,
+      riskRaw: "🟠 3",
+      reason: "Öffentlich/privat + Gewaltenteilung",
+    });
+    // Risk 3 and weight 4 are independent source values.
+    expect(focus.weights[0]).toMatchObject({
+      area: "Strafrecht",
+      weightLevel: 4,
+      weightRaw: "🔴🔴🔴🔴",
+      trend: "Starker Fokus auf saubere Definitionen.",
+    });
+  });
+
+  it("covers all eight existing IHK themes and every risk stage in the real data", async () => {
+    const topics = await client.ihkExamTopic.findMany({
+      where: { examFocus: { ihkLocation: { importRunId: shared.importRunId! } } },
+    });
+    const names = new Set(topics.map((t) => t.name));
+    for (const expected of [
+      "RdöSuO",
+      "GewO / BewachV",
+      "Datenschutz",
+      "BGB",
+      "Straf- & Verfahrensrecht",
+      "DGUV",
+      "UmM",
+      "UmW",
+      "Sicherheitstechnik",
+    ]) {
+      expect(names.has(expected)).toBe(true);
+    }
+    const levels = new Set(topics.map((t) => t.riskLevel).filter((x) => x !== null));
+    // The current real source uses stages 2..5; stage 1 is covered by the
+    // parser test and the UI still supports all five.
+    expect([...levels].sort()).toEqual([2, 3, 4, 5]);
+  });
+
+  it("maps aliases without attaching data to the wrong IHK", async () => {
+    const rows = await client.ihkLocation.findMany({
+      where: {
+        importRunId: shared.importRunId!,
+        ihkShortName: { in: ["Lahn-Dill", "Wetzlar", "Pfalz(Ludwigshafen)", "VSW Mainz"] },
+      },
+      include: { examFocus: { include: { topics: true } } },
+    });
+    expect(rows).toHaveLength(4);
+    for (const row of rows) {
+      expect(row.examFocus).toBeTruthy();
+      expect(row.examFocus!.topics.length).toBeGreaterThan(0);
+    }
+    expect(rows.find((r) => r.ihkShortName === "Wetzlar")!.examFocus!.sourceSheetName).toBe(
+      "Lahn-Dill",
+    );
+  });
+
+  it("records missing tables as warnings, not as imported values", async () => {
+    const aschaffenburg = await client.ihkLocation.findFirst({
+      where: { importRunId: shared.importRunId!, ihkShortName: "Aschaffenburg" },
+      include: { examFocus: { include: { topics: true, weights: true } } },
+    });
+    expect(aschaffenburg?.examFocus).toBeTruthy();
+    expect(aschaffenburg!.examFocus!.mainFocusRaw).toBeNull();
+    expect(aschaffenburg!.examFocus!.topics).toHaveLength(0);
+    expect(aschaffenburg!.examFocus!.weights).toHaveLength(0);
+    const warnings = JSON.parse(aschaffenburg!.examFocus!.parseWarnings!);
+    expect(warnings).toContain("Keine Themengebiet-Tabelle gefunden.");
+    expect(warnings).toContain("Keine Gewichtungstabelle gefunden.");
+  });
+
+  it("does not create duplicate focus rows or duplicate row orders", async () => {
+    const rows = await client.ihkExamFocus.findMany({
+      include: { topics: true, weights: true },
+    });
+    expect(rows).toHaveLength(82);
+    expect(new Set(rows.map((r) => r.ihkLocationId)).size).toBe(82);
+    for (const row of rows) {
+      expect(new Set(row.topics.map((t) => t.sortOrder)).size).toBe(row.topics.length);
+      expect(new Set(row.weights.map((w) => w.sortOrder)).size).toBe(row.weights.length);
+    }
+  });
+
+  it("builds a verifiable report that separates missing values from imported data", async () => {
+    const report = await buildExamFocusReport(client, shared.importRunId!);
+    expect(report.totalLocations).toBe(82);
+    expect(report.processedLocations).toBe(82);
+    expect(report.topicCount).toBe(558);
+    expect(report.weightCount).toBe(352);
+    expect(report.withMainFocus).toBe(24);
+    expect(report.missing.find((m) => m.ihkShortName === "Aschaffenburg")?.missing).toEqual(
+      expect.arrayContaining(["Hauptschwerpunkte", "Themengebiete", "Gewichtung"]),
+    );
+    expect(report.unparseable).toEqual([]);
+    expect(report.emptyTables.map((e) => e.ihkShortName).sort()).toEqual(["Heidenheim", "Siegen"]);
+  });
+
+  it("re-persisting the focus blocks is idempotent (no duplicate rows)", async () => {
+    const sheets = await loadAllSheets();
+    await persistExamFocus(client, shared.importRunId!, sheets);
+    await persistExamFocus(client, shared.importRunId!, sheets);
+    expect(await client.ihkExamFocus.count()).toBe(82);
+    expect(await client.ihkExamTopic.count()).toBe(558);
+    expect(await client.ihkExamWeight.count()).toBe(352);
+  });
+});
 });
