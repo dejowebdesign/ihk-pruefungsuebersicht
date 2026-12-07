@@ -4,8 +4,8 @@
 //
 //   A) Pruefungsergebnis         - candidate, examiner, dates, status, id,
 //                                  overall percent, pass mark, pass/fail and
-//                                  the weighted table over all eight themes.
-//   B) Gestellte Pruefungsfragen - all 13 questions ACTUALLY ASKED, each with
+//                                  the weighted table over all nine themes.
+//   B) Gestellte Pruefungsfragen - all questions ACTUALLY ASKED, each with
 //                                  its full original wording, the rating, the
 //                                  candidate's documented answer, the examiner
 //                                  comment (only when present) and the full
@@ -31,7 +31,12 @@ import {
   type PdfFont,
 } from "./pdf-writer";
 import { scoreExam, type Rating } from "./scoring";
-import { normalizeThemeName, shortThemeName, themeAbbreviation } from "./themes";
+import {
+  normalizeThemeName,
+  shortThemeName,
+  themeAbbreviation,
+  ORAL_TOTAL_WEIGHT_UNITS,
+} from "./themes";
 import { formatPercent, formatOverallPercent } from "./format";
 
 const { PAGE_WIDTH, PAGE_HEIGHT, MARGIN } = PDF_METRICS;
@@ -85,7 +90,7 @@ export interface ExamReportData {
     examDate: Date | null;
     examiner: string | null;
     completedAt: Date | null;
-    /** 2 = weighted percentage (current), 1 = legacy points. */
+    /** 3 = unit-weighted percentage (current), 2 = percent, 1 = points. */
     scoringVersion: number;
     // Legacy points fields: retained for pre-Phase-11 exams, never displayed.
     maxPoints: number;
@@ -135,14 +140,19 @@ export async function loadExamReport(
 
   // Breakdown from the STORED ratings (identical maths to the app/API). Legacy
   // points exams have no percentage breakdown, so they report an empty list.
+  // Version 2 stores weights as percentages; version 3 stores integer units.
   const breakdown =
-    exam.scoringVersion === 2
+    exam.scoringVersion >= 2
       ? scoreExam(
           exam.items.map((i) => ({
             themeName: normalizeThemeName(i.themeName),
             weight: i.weight,
             rating: (i.rating as Rating | null) ?? null,
           })),
+          {
+            totalUnits:
+              exam.scoringVersion >= 3 ? ORAL_TOTAL_WEIGHT_UNITS : 100,
+          },
         ).themes
       : [];
 
@@ -425,7 +435,13 @@ export function buildExamReportPdf(data: ExamReportData): Buffer {
     // Keep the whole table on one page: a split table would need its header
     // repeated, which the customer explicitly asked to avoid.
     ensure(tableH + 26);
-    put("Auswertung nach allen acht Themengebieten", MARGIN, 12, "bold", COLOR_TEXT);
+    const themeCountWord =
+      data.breakdown.length === 9
+        ? "neun"
+        : data.breakdown.length === 8
+          ? "acht"
+          : String(data.breakdown.length);
+    put(`Auswertung nach ${themeCountWord} Themengebieten`, MARGIN, 12, "bold", COLOR_TEXT);
     advance(20);
 
     ops.push({

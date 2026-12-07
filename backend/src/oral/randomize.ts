@@ -1,17 +1,18 @@
-// Random question selection for a new oral exam (Phase 11: 8 themes, 13 slots).
+// Random question selection for a new oral exam (Phase 19: 9 themes, 15 slots).
 //
 // Structure (see themes.ts):
-//   - exactly 2 questions from EACH of the 4 main Themenbereiche  -> 8 slots,
-//   - exactly 1 question  from EACH of the 4 other Themenbereiche -> 4 slots,
-//   - a 13th question from ONE of the 4 other themes, given by the persisted
-//     rotation (see rotation.ts)                                 -> 1 slot.
+//   - exactly `questionsPerExam` questions from EVERY theme, in theme order:
+//       BGB 2, Straf- und Verfahrensrecht 2, Umgang mit Menschen 2,
+//       Gewerberecht 2, Recht der oeffentlichen Sicherheit und Ordnung 2,
+//       Datenschutz 1, UVV 1, Umgang mit Waffen 1, Sicherheitstechnik 2.
+//   - no rotating extra question any more: the distribution is fixed.
 //
 // Guarantees enforced here (and asserted by the caller/tests):
-//   - exactly 13 slots,
+//   - exactly 15 slots,
 //   - no duplicate question id within an exam,
-//   - the 4 main themes contribute exactly 2 each,
-//   - the 4 other themes contribute at least 1 each,
-//   - every question comes from the stored pool (nothing is invented).
+//   - every theme contributes exactly its configured number of questions,
+//   - every question comes from the stored pool (nothing is invented),
+//   - no substitute question is ever drawn from another theme.
 //
 // If the pool cannot satisfy the distribution without duplicates, drawing
 // throws instead of silently producing a wrong exam.
@@ -20,11 +21,7 @@
 // tests and truly random in production.
 
 import type { OralThemeDef } from "./themes";
-import {
-  ORAL_THEMES,
-  ORAL_QUESTIONS_PER_EXAM,
-  ORAL_MAX_PER_THEME,
-} from "./themes";
+import { ORAL_THEMES, ORAL_QUESTIONS_PER_EXAM, ORAL_MAX_PER_THEME } from "./themes";
 
 export interface PoolQuestion {
   id: string;
@@ -33,9 +30,9 @@ export interface PoolQuestion {
 }
 
 export interface ExamSlot {
-  orderKey: number; // 1..13
+  orderKey: number; // 1..15
   themeName: string;
-  weight: number; // the THEME weight (percent); per-question share = weight/asked
+  weight: number; // the THEME weight (units); per-question share = weight/asked
   questionId: string;
   excelId: string;
 }
@@ -59,18 +56,16 @@ function pickIndex(rng: Rng, n: number): number {
 }
 
 /**
- * Build the 13 exam slots.
+ * Build the 15 exam slots.
  *
- * @param rng            random source (production: Math.random; tests: seeded)
- * @param perTheme       map: themeName -> questions of that theme
- * @param rotationTheme  theme of the rotating 13th question (from rotation.ts)
- * @param avoidIds       optional ids to avoid when possible (keeps consecutive
- *                       exams of the same candidate from repeating questions)
+ * @param rng       random source (production: Math.random; tests: seeded)
+ * @param perTheme  map: themeName -> questions of that theme
+ * @param avoidIds  optional ids to avoid when possible (keeps consecutive
+ *                  exams of the same candidate from repeating questions)
  */
 export function drawExam(
   rng: Rng,
   perTheme: ReadonlyMap<string, PoolQuestion[]>,
-  rotationTheme: string,
   avoidIds?: ReadonlySet<string>,
 ): ExamSlot[] {
   const used = new Set<string>();
@@ -104,15 +99,15 @@ export function drawExam(
   const slots: ExamSlot[] = [];
   const pushSlot = (theme: OralThemeDef, q: PoolQuestion) => {
     slots.push({
-      orderKey: slots.length + 1, // 1..13
+      orderKey: slots.length + 1, // 1..15
       themeName: theme.name,
-      weight: theme.weight, // theme weight; the scorer divides by the count
+      weight: theme.weight, // theme units; the scorer divides by the count
       questionId: q.id,
       excelId: q.excelId,
     });
   };
 
-  // 1) Fixed part: questionsPerExam per theme, in theme order.
+  // Fixed distribution: questionsPerExam per theme, in theme order.
   for (const theme of ORAL_THEMES) {
     for (let i = 0; i < theme.questionsPerExam; i++) {
       const q = pickForTheme(theme.name);
@@ -121,16 +116,7 @@ export function drawExam(
     }
   }
 
-  // 2) Rotating 13th question from the designated theme.
-  const rotationDef = ORAL_THEMES.find((t) => t.name === rotationTheme);
-  if (!rotationDef) {
-    throw new Error(`oral exam: rotation theme "${rotationTheme}" is not a known theme`);
-  }
-  const extra = pickForTheme(rotationDef.name);
-  used.add(extra.id);
-  pushSlot(rotationDef, extra);
-
-  // 3) Structural self-check — never emit a wrongly-shaped exam.
+  // Structural self-check — never emit a wrongly-shaped exam.
   if (slots.length !== ORAL_QUESTIONS_PER_EXAM) {
     throw new Error(
       `oral exam: expected ${ORAL_QUESTIONS_PER_EXAM} questions, got ${slots.length}`,
@@ -141,7 +127,7 @@ export function drawExam(
   }
   for (const theme of ORAL_THEMES) {
     const count = slots.filter((s) => s.themeName === theme.name).length;
-    if (count < theme.questionsPerExam) {
+    if (count !== theme.questionsPerExam) {
       throw new Error(
         `oral exam: theme "${theme.name}" needs ${theme.questionsPerExam} questions, got ${count}`,
       );

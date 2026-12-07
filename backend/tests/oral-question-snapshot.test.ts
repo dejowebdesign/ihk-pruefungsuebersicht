@@ -1,4 +1,4 @@
-// Post-exam review: the 13 questions that were ACTUALLY asked.
+// Post-exam review: the 15 questions that were ACTUALLY asked.
 //
 // The customer's report: the weighting was right, but the PDF and the detail
 // view showed only Frage-IDs instead of the real questions. These tests pin the
@@ -6,7 +6,7 @@
 //
 //   * the exam stores a SNAPSHOT of the wording at creation time, so a later
 //     pool edit cannot rewrite a historical report, and
-//   * the PDF renders every one of the 13 questions with its full Fragestellung,
+//   * the PDF renders every one of the 15 questions with its full Fragestellung,
 //     its rating, the candidate's answer, the examiner comment (only when one
 //     exists) and the full Musterlösung.
 //
@@ -191,7 +191,7 @@ describe("question snapshot — the exam keeps the wording it was created with",
   });
 });
 
-describe("PDF — section B shows all 13 questions in full", () => {
+describe("PDF — section B shows all 15 questions in full", () => {
   let examId: string;
   let text: string;
   let items: Awaited<ReturnType<typeof completedExam>>["items"];
@@ -214,9 +214,9 @@ describe("PDF — section B shows all 13 questions in full", () => {
     expect(idxB).toBeGreaterThan(idxA);
   });
 
-  it("renders all 13 questions with number, theme, id, wording, rating and solution", () => {
+  it("renders all 15 questions with number, theme, id, wording, rating and solution", () => {
     const flat = normalizeWs(text);
-    expect(items).toHaveLength(13);
+    expect(items).toHaveLength(15);
     for (const item of items) {
       // 1. running number + theme abbreviation in the heading
       expect(text).toContain(`Frage ${item.orderKey} - `);
@@ -238,10 +238,10 @@ describe("PDF — section B shows all 13 questions in full", () => {
   });
 
   it("labels every section of a question block", () => {
-    expect(text.match(/^Fragestellung:$/gm)?.length).toBe(13);
-    expect(text.match(/^Bewertung:$/gm)?.length).toBe(13);
-    expect(text.match(/^Antwort des Prueflings:$/gm)?.length).toBe(13);
-    expect(text.match(/^Musterloesung:$/gm)?.length).toBe(13);
+    expect(text.match(/^Fragestellung:$/gm)?.length).toBe(15);
+    expect(text.match(/^Bewertung:$/gm)?.length).toBe(15);
+    expect(text.match(/^Antwort des Prueflings:$/gm)?.length).toBe(15);
+    expect(text.match(/^Musterloesung:$/gm)?.length).toBe(15);
   });
 
   it("keeps the questions in the order they were asked", () => {

@@ -1,12 +1,14 @@
 // Oral exam service: create / rate / complete / read exams.
 //
-// Phase 11 changes:
-//   - new exams are created with scoringVersion 2 (weighted percentage),
-//   - the rotating 13th question's theme comes from the persisted, atomically
-//     advanced rotation counter (advanced INSIDE the creation transaction, so a
-//     failed creation does not burn a slot and parallel starts stay distinct),
+// Phase 19 changes:
+//   - new exams are created with scoringVersion 3 (weighted percentage with
+//     integer theme units: 2 units for BGB/StGB/Umgang mit Menschen, 1 for the
+//     other six themes; 12 units = 100 %),
+//   - the question set is the fixed 15-question distribution (9 themes), with
+//     no rotating extra question,
 //   - the cached score is recomputed with the scorer matching the exam's
-//     scoringVersion, so pre-Phase-11 exams keep their historical result.
+//     scoringVersion, so Phase 11 and pre-Phase-11 exams keep their historical
+//     result.
 //
 // All write operations run in a transaction and the concrete question set is
 // created immutably (never regenerated).
@@ -20,12 +22,16 @@ import {
   ORAL_MAX_POINTS,
   type Rating,
 } from "./scoring";
-import { ORAL_TOTAL_WEIGHT, normalizeThemeName } from "./themes";
-import { advanceRotation } from "./rotation";
+import { ORAL_TOTAL_WEIGHT_UNITS, normalizeThemeName } from "./themes";
 import { isSeedQuestion } from "./seed";
 import { startExamTiming } from "./timer";
 
-/** Current grading model. Exams created now use the weighted percentage model. */
+/**
+ * Current grading model. Exams created now use the weighted percentage model
+ * with integer theme units (12 units = 100 %).
+ */
+export const SCORING_VERSION_PERCENT_15 = 3;
+/** Phase 11 percentage model (stored weights are already percentages). */
 export const SCORING_VERSION_PERCENT = 2;
 /** Legacy points model, retained for pre-Phase-11 exams. */
 export const SCORING_VERSION_POINTS = 1;
@@ -61,9 +67,9 @@ type Tx = Parameters<Parameters<PrismaClient["$transaction"]>[0]>[0];
  * Recompute and persist the cached score for an exam from its items, using the
  * scorer that matches the exam's scoringVersion.
  *
- * `normalizeThemeName` maps pre-Phase-11 theme snapshots (Gewerberecht /
- * Recht der oeffentlichen Sicherheit und Ordnung) onto the merged theme so a
- * historical exam is still grouped correctly.
+ * `normalizeThemeName` maps the retired pre-Phase-11 Gewerberecht label onto
+ * the current Gewerberecht theme. The Phase 11 merged name is deliberately NOT
+ * aliased, so historical exams keep their own theme snapshot.
  */
 async function recomputeScoreTx(tx: Tx, examId: string): Promise<void> {
   const exam = await tx.oralExam.findUnique({
@@ -95,13 +101,17 @@ async function recomputeScoreTx(tx: Tx, examId: string): Promise<void> {
     return;
   }
 
-  // Current: weighted percentage.
+  // Current: weighted percentage. Version 3 stores integer theme units;
+  // version 2 stores the weight already as a percentage.
+  const totalUnits =
+    exam.scoringVersion >= SCORING_VERSION_PERCENT_15 ? ORAL_TOTAL_WEIGHT_UNITS : 100;
   const scored = scoreExam(
     items.map((i) => ({
       themeName: normalizeThemeName(i.themeName),
       weight: i.weight,
       rating: (i.rating as Rating | null) ?? null,
     })),
+    { totalUnits },
   );
   await tx.oralExam.update({
     where: { id: examId },
@@ -155,8 +165,7 @@ export async function createExam(
   // clock; it starts when it later transitions to in_progress.
   const timing = status === "in_progress" ? startExamTiming() : null;
 
-  // Persist candidate + exam + questions atomically. The rotation is advanced
-  // inside this transaction: on failure it rolls back (no burnt slot).
+  // Persist candidate + exam + questions atomically.
   //
   // SQLite allows only one writer at a time, so concurrent exam starts queue on
   // the write lock. Prisma's default interactive-transaction budget (2s wait /
@@ -166,8 +175,7 @@ export async function createExam(
   // short, so the queue drains in milliseconds.
   const examId = await db.$transaction(
     async (tx) => {
-      const { theme: rotationTheme } = await advanceRotation(tx);
-      const slots = drawExam(rng, perTheme, rotationTheme);
+      const slots = drawExam(rng, perTheme);
 
       const candidate = await tx.oralCandidate.upsert({
         where: { name },
@@ -184,8 +192,8 @@ export async function createExam(
           status,
           startedAt: timing?.startedAt ?? null,
           expiresAt: timing?.expiresAt ?? null,
-          scoringVersion: SCORING_VERSION_PERCENT,
-          maxPoints: ORAL_TOTAL_WEIGHT,
+          scoringVersion: SCORING_VERSION_PERCENT_15,
+          maxPoints: ORAL_MAX_POINTS,
         },
       });
 
@@ -349,7 +357,7 @@ function isUniqueConstraintError(error: unknown): boolean {
  * same theme.
  *
  * Guarantees:
- *   - the slot, theme snapshot and weight stay untouched (13-question shape),
+ *   - the slot, theme snapshot and weight stay untouched (15-question shape),
  *   - the replacement is from the item's (normalized) theme and was never used
  *     in this exam before — neither currently nor in a previous replacement,
  *   - only the target item changes; every other item and rating is untouched,

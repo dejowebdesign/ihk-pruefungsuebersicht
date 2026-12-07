@@ -32,8 +32,12 @@ import {
   EXAM_STATUSES,
   type ExamStatus,
 } from "../../oral/service";
-import { isRating, scoreExam, type Rating } from "../../oral/scoring";
-import { ORAL_QUESTIONS_PER_EXAM, normalizeThemeName } from "../../oral/themes";
+import { isRating, scoreExam, weightPercentForVersion, type Rating } from "../../oral/scoring";
+import {
+  ORAL_QUESTIONS_PER_EXAM,
+  ORAL_TOTAL_WEIGHT_UNITS,
+  normalizeThemeName,
+} from "../../oral/themes";
 import { seedOralPool } from "../../oral/seed";
 import { defaultExaminerName } from "../../oral/examiner-name";
 import { withExamTiming } from "../../oral/timer";
@@ -269,15 +273,20 @@ oral.get("/exams/:id", async (c) => {
   // The per-theme weighted breakdown is derived here, from the STORED ratings,
   // so every client (web UI, PDF, future consumers) shows identical numbers.
   // Legacy exams (scoringVersion 1) are points-based; they expose their stored
-  // percent only and carry no percentage breakdown.
+  // percent only and carry no percentage breakdown. Version 2 stores weights
+  // as percentages; version 3 stores integer units (12 units = 100 %).
   const breakdown =
-    exam.scoringVersion === 2
+    exam.scoringVersion >= 2
       ? scoreExam(
           exam.items.map((i) => ({
             themeName: normalizeThemeName(i.themeName),
             weight: i.weight,
             rating: (i.rating as Rating | null) ?? null,
           })),
+          {
+            totalUnits:
+              exam.scoringVersion >= 3 ? ORAL_TOTAL_WEIGHT_UNITS : 100,
+          },
         ).themes
       : undefined;
 
@@ -288,6 +297,9 @@ oral.get("/exams/:id", async (c) => {
   // without needing to know about the fallback.
   const items = exam.items.map((i) => ({
     ...i,
+    // Display percentage of the snapshotted theme weight. Version 3 stores
+    // units, so the raw number (2/1) must not be shown as "2 %" in the UI.
+    weightPercent: weightPercentForVersion(i.weight, exam.scoringVersion),
     question: {
       ...i.question,
       question: i.questionText ?? i.question.question,

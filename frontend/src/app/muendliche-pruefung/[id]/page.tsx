@@ -326,7 +326,9 @@ function ExamTaker(props: {
         <div className="oral-take__meta">
           <div>
             <span className="oral-take__theme">{item.themeName}</span>
-            <span className="oral-take__weight">Gewichtung: {item.weight} %</span>
+            <span className="oral-take__weight">
+              Gewichtung: {fmtPercent(item.weightPercent ?? item.weight)} %
+            </span>
           </div>
           <ExamCountdown expiresAt={expiresAt} />
         </div>

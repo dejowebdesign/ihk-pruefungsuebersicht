@@ -2,7 +2,7 @@
 //
 // The customer's report was that the detail view showed Frage-IDs instead of
 // the questions. These tests render the REAL completed-exam page and assert
-// that every one of the 13 questions is present with its full wording, its
+// that every one of the 15 questions is present with its full wording, its
 // rating, the documented answer, the examiner comment (only when one exists)
 // and a Musterlösung that starts collapsed.
 
@@ -20,16 +20,17 @@ const THEMES = [
   "Buergerliches Gesetzbuch / Jedermannsrechte",
   "Straf- und Verfahrensrecht",
   "Umgang mit Menschen / Deeskalation",
-  "Recht der oeffentlichen Sicherheit und Ordnung einschliesslich Gewerberecht",
+  "Gewerberecht",
+  "Recht der oeffentlichen Sicherheit und Ordnung",
   "Datenschutzrecht",
   "Unfallverhuetungsvorschriften",
   "Umgang mit Waffen",
   "Grundlagen der Sicherheitstechnik",
 ];
 
-/** 13 items: 9 base themes + 4 extras, exactly like a real exam. */
+/** 15 items, exactly like a real Phase 19 exam. */
 function makeItems() {
-  return Array.from({ length: 13 }, (_, i) => {
+  return Array.from({ length: 15 }, (_, i) => {
     const order = i + 1;
     const theme = THEMES[i % THEMES.length];
     const rating = (["richtig", "teilweise richtig", "falsch"] as const)[i % 3];
@@ -39,7 +40,8 @@ function makeItems() {
       questionId: `q${order}`,
       orderKey: order,
       themeName: theme,
-      weight: 9,
+      weight: 1,
+      weightPercent: 100 / 12,
       rating,
       // Every fourth question has no examiner comment.
       note: i % 4 === 0 ? null : `Prüferkommentar ${order}`,
@@ -73,7 +75,7 @@ function makeExam(over: Partial<OralExam> = {}): OralExam {
     result: "Bestanden",
     breakdown: THEMES.map((themeName, i) => ({
       themeName,
-      weight: i === 3 ? 10 : i < 3 ? 18 : 9,
+      weight: i < 3 ? 100 / 6 : 100 / 12,
       asked: 1,
       achieved: 0,
       percent: 100,
@@ -120,19 +122,19 @@ async function renderExamPage() {
 }
 
 describe("completed exam — full question review", () => {
-  it("lists all 13 questions as cards", async () => {
+  it("lists all 15 questions as cards", async () => {
     mockApi(makeExam());
     await renderExamPage();
-    for (let order = 1; order <= 13; order++) {
+    for (let order = 1; order <= 15; order++) {
       expect(screen.getByTestId(`oral-qcard-${order}`)).toBeTruthy();
     }
-    expect(screen.getByText("Gestellte Prüfungsfragen (13)")).toBeTruthy();
+    expect(screen.getByText("Gestellte Prüfungsfragen (15)")).toBeTruthy();
   });
 
   it("shows the FULL question wording for every question, not just the id", async () => {
     mockApi(makeExam());
     await renderExamPage();
-    for (let order = 1; order <= 13; order++) {
+    for (let order = 1; order <= 15; order++) {
       const card = screen.getByTestId(`oral-qcard-${order}`);
       // The complete wording is rendered inside the card …
       expect(
@@ -146,7 +148,7 @@ describe("completed exam — full question review", () => {
   it("shows each question's theme and rating", async () => {
     mockApi(makeExam());
     await renderExamPage();
-    for (let order = 1; order <= 13; order++) {
+    for (let order = 1; order <= 15; order++) {
       const card = screen.getByTestId(`oral-qcard-${order}`);
       expect(within(card).getByText(`Frage ${order}`)).toBeTruthy();
       expect(within(card).getByText(THEMES[(order - 1) % THEMES.length])).toBeTruthy();
@@ -158,9 +160,9 @@ describe("completed exam — full question review", () => {
   it("shows the documented answer and marks the undocumented ones", async () => {
     mockApi(makeExam());
     await renderExamPage();
-    // Questions 3, 6, 9, 12 have no answer (i % 3 === 2).
-    const missing = [3, 6, 9, 12];
-    for (let order = 1; order <= 13; order++) {
+    // Questions 3, 6, 9, 12, 15 have no answer (i % 3 === 2).
+    const missing = [3, 6, 9, 12, 15];
+    for (let order = 1; order <= 15; order++) {
       const card = screen.getByTestId(`oral-qcard-${order}`);
       if (missing.includes(order)) {
         expect(within(card).getByText("Keine Antwort dokumentiert.")).toBeTruthy();
@@ -175,7 +177,7 @@ describe("completed exam — full question review", () => {
     await renderExamPage();
     // Questions 1, 5, 9, 13 have no comment (i % 4 === 0).
     const withoutNote = [1, 5, 9, 13];
-    for (let order = 1; order <= 13; order++) {
+    for (let order = 1; order <= 15; order++) {
       if (withoutNote.includes(order)) {
         expect(screen.queryByTestId(`oral-qcard-note-${order}`)).toBeNull();
       } else {
@@ -188,7 +190,7 @@ describe("completed exam — full question review", () => {
   it("offers the Musterlösung collapsed per question", async () => {
     mockApi(makeExam());
     await renderExamPage();
-    for (let order = 1; order <= 13; order++) {
+    for (let order = 1; order <= 15; order++) {
       const solution = screen.getByTestId(`oral-solution-${order}`) as HTMLDetailsElement;
       expect(solution).toBeTruthy();
       // Collapsed by default: post-exam review, not a spoiler during the exam.
@@ -201,10 +203,10 @@ describe("completed exam — full question review", () => {
   it("keeps the questions in the stored order", async () => {
     mockApi(makeExam());
     await renderExamPage();
-    const list = screen.getByText("Gestellte Prüfungsfragen (13)").closest("details")!;
+    const list = screen.getByText("Gestellte Prüfungsfragen (15)").closest("details")!;
     const cards = within(list).getAllByTestId(/^oral-qcard-\d+$/);
     const orders = cards.map((c) => Number(c.getAttribute("data-testid")!.split("-").pop()));
-    expect(orders).toEqual(Array.from({ length: 13 }, (_, i) => i + 1));
+    expect(orders).toEqual(Array.from({ length: 15 }, (_, i) => i + 1));
   });
 
   it("renders the countdown inside a running exam card", async () => {
@@ -236,7 +238,7 @@ describe("completed exam — full question review", () => {
     mockApi(makeExam({ status: "in_progress", result: null, completedAt: null }));
     await renderExamPage();
     // The result view is not mounted at all, so no solution accordion exists.
-    expect(screen.queryByText("Gestellte Prüfungsfragen (13)")).toBeNull();
+    expect(screen.queryByText("Gestellte Prüfungsfragen (15)")).toBeNull();
     expect(screen.queryByText(/^Musterlösung anzeigen$/)).toBeNull();
   });
 

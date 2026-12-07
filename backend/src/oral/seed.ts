@@ -45,7 +45,7 @@ export function seedFingerprint(rows: SeedRow[] = seedRows): string {
  * Content comparison (not a row count) is what makes text corrections land on
  * an already-populated production DB: `ensureOralPoolSeeded` used to skip as
  * soon as `count() >= seedRows.length`, so a corrected question text in the
- * JSON never reached a database that already had all 341 rows.
+ * JSON never reached a database that already had every row.
  */
 async function poolMatchesSeed(db: PrismaClient): Promise<boolean> {
   const stored = await db.oralQuestion.findMany({
@@ -67,9 +67,10 @@ async function poolMatchesSeed(db: PrismaClient): Promise<boolean> {
     if (!r) return false;
     if (r.question !== s.frage) return false;
     if ((r.answer ?? null) !== (s.erw ?? null)) return false;
-    // The theme must match too: a pure re-categorisation (e.g. the Phase 11
-    // Gewerberecht merge) changes no question text, so comparing only the text
-    // would leave an already-populated database on the old categorisation.
+    // The theme must match too: a pure re-categorisation (e.g. the Phase 19
+    // Gewerberecht/RdOesO split) changes no question text, so comparing only
+    // the text would leave an already-populated database on the old
+    // categorisation.
     if (r.theme.name !== s.thema) return false;
   }
   // Any legacy theme row left over from an earlier model must not linger, or
@@ -107,9 +108,9 @@ export async function seedOralPool(
   }
 
   // 1b) Remove theme rows that are no longer part of the model (e.g. the
-  // pre-Phase-11 "Gewerberecht / Bewachungsverordnung" after its questions were
-  // merged into the RdOesO theme). Only EMPTY rows are deleted — a theme that
-  // still holds questions is left alone so no question can ever be orphaned.
+  // Phase 11 merged theme after its questions were split again). Only EMPTY
+  // rows are deleted — a theme that still holds questions is left alone so no
+  // question can ever be orphaned.
   const currentNames = ORAL_THEMES.map((t) => t.name);
   const stale = await db.oralTheme.findMany({
     where: { name: { notIn: currentNames } },
@@ -190,7 +191,7 @@ export async function ensureOralPoolSeeded(
   seeded: boolean;
   repaired: boolean;
 }> {
-  // Run the Phase 11 data repair before poolMatchesSeed. Otherwise a database
+  // Run the theme data repair before poolMatchesSeed. Otherwise a database
   // with 604 rows but the old orderKey/name structure could be considered
   // "current" and skip the seed.
   const migration = await migrateOralThemes(db);

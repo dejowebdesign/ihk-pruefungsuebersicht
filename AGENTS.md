@@ -913,3 +913,70 @@ authenticated for both roles; the focus data is read-only.
 - `frontend/tests/ihk-exam-focus.test.tsx` — section order, all five risk
   labels/segments, main-focus chips, weights/trend, long-reason disclosure,
   missing fallback, CSS tokens in both themes.
+
+## Phase 19 — 15 questions / 9 themes / split Gewerberecht (DONE)
+
+Replaces the Phase 11 8-theme/13-question model. No schema migration was needed:
+`OralTheme.weight/questionsPerExam`, `OralExam.scoringVersion` and all
+`OralExamQuestion` columns already exist. The theme rows and the seed pool are
+reconciled at startup by `migrateOralThemes()`.
+
+### Fixed distribution (exactly 15 questions, no rotation)
+| # | Themengebiet | Fragen | units |
+|---:|---|---:|---:|
+| 1 | Buergerliches Gesetzbuch / Jedermannsrechte | 2 | 2 |
+| 2 | Straf- und Verfahrensrecht | 2 | 2 |
+| 3 | Umgang mit Menschen / Deeskalation | 2 | 2 |
+| 4 | Gewerberecht | 2 | 1 |
+| 5 | Recht der oeffentlichen Sicherheit und Ordnung | 2 | 1 |
+| 6 | Datenschutzrecht | 1 | 1 |
+| 7 | Unfallverhuetungsvorschriften | 1 | 1 |
+| 8 | Umgang mit Waffen | 1 | 1 |
+| 9 | Grundlagen der Sicherheitstechnik | 2 | 1 |
+
+12 units = 100 %. `weight` is now an integer UNIT (2 core / 1 other), not a
+percentage. Display percent = `weight / ORAL_TOTAL_WEIGHT_UNITS * 100`
+(16.666… / 8.333…). The theme weight is independent of its question count.
+
+### Scoring version 3
+- New exams are created with `SCORING_VERSION_PERCENT_15 = 3`.
+- `scoreExam(items, { totalUnits: 12 })` computes `achievedUnits / 12 * 100`.
+  The default `totalUnits: 100` keeps Phase 11 (`scoringVersion 2`) byte-identical.
+- Version 1 remains the legacy points scorer. Historical v1/v2 exams are never
+  recomputed or re-themed; `weightPercentForVersion()` only converts v3 units.
+- The Phase 11 merged theme name is **not** in `ORAL_LEGACY_THEME_ALIASES`.
+  Only the pre-Phase-11 `Gewerberecht / Bewachungsverordnung` label maps to
+  `Gewerberecht`, so new Gewerbe and RdOesO questions can never re-merge.
+
+### Split of the merged theme
+- The seed file's 84 merged rows were re-assigned by Excel-ID prefix:
+  `Gewerberecht-*` → `Gewerberecht` (38), everything else →
+  `Recht der oeffentlichen Sicherheit und Ordnung` (46). **Only `thema`
+  changed**; every question/answer/source field is byte-identical
+  (`oral-import-2026-12` hashes the 431-row baseline without `thema`).
+- `migrate-themes.ts` handles the real Phase 11 8-theme DB: the merged row is
+  reused as RdOesO, but its `Gewerberecht-*` questions are moved to the new
+  Gewerbe row **before** the "target row is already correct" shortcut. Manual
+  `MAN-*` questions stay in RdOesO (no source data can prove otherwise).
+- A dedicated test builds a real Phase 11 merged DB and verifies the split,
+  history preservation and idempotency.
+
+### Rotation
+`backend/src/oral/rotation.ts` is read-only (`readRotation`). New exams never
+advance or read `OralRotationState`; the table is kept for historical data.
+
+### PDF / API / UI
+- PDF renders all 15 asked questions and the 9-theme table; the heading adapts
+  to 8 themes for historical Phase 11 exams.
+- `GET /api/oral/exams/:id` exposes `weightPercent` per item and a 9-row
+  breakdown for v3 exams, 8 rows for v2 exams.
+- Frontend shows "Frage 1 von 15", a 15-step progress bar, separate
+  Gewerberecht/RdOesO labels and `Gewichtung: 16,67 % / 8,33 %`.
+
+### Tests
+Backend 489 (oral suites: randomize 15, scoring 34, service 40, PDF/delete 41,
+snapshot 18, quality 33, theme migration 5, import 2026 15, import 2026-12 11).
+Frontend 298 (parity 14, percent UI 9, detail review 11). Frontend build ✓.
+Backend `tsc` still has the documented pre-existing errors in unrelated files
+(e.g. `api/helpers.ts`, `importer/gviz-client.ts`, `lib/validate.ts`); the
+changed oral files add none.

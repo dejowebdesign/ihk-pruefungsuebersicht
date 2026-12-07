@@ -16,7 +16,7 @@ import { setPrismaClient, disconnectPrisma } from "../src/db/prisma";
 import { seedOralPool } from "../src/oral/seed";
 import { createUser, bootstrapAdmin } from "../src/auth/service";
 import { scoreExam } from "../src/oral/scoring";
-import { normalizeThemeName } from "../src/oral/themes";
+import { normalizeThemeName, ORAL_TOTAL_WEIGHT_UNITS } from "../src/oral/themes";
 import { formatOverallPercent } from "../src/oral/format";
 import { createApp } from "../src/api/app";
 
@@ -279,6 +279,7 @@ describe("POST /api/oral/exams/:id/questions/:order/replace", () => {
         weight: i.weight,
         rating: i.rating,
       })),
+      { totalUnits: ORAL_TOTAL_WEIGHT_UNITS },
     );
     expect(after.percent).toBe(scored.percent);
     expect(after.percent).toBeLessThan(before.percent);
@@ -365,7 +366,7 @@ describe("POST /api/oral/exams/:id/questions/:order/replace", () => {
 
     const examId = await createExam("Austausch Ungültig");
     expect((await replace(examId, 0)).status).toBe(400);
-    expect((await replace(examId, 14)).status).toBe(400);
+    expect((await replace(examId, 16)).status).toBe(400);
     expect((await replace(examId, Number.NaN)).status).toBe(400);
 
     // An item that is not part of the exam is a 404, not a silent no-op.
@@ -461,8 +462,8 @@ describe("POST /api/oral/exams/:id/questions/:order/replace", () => {
     expect(b.status).toBe(200);
 
     const after = await getExam(examId);
-    expect(after.items).toHaveLength(13);
-    expect(new Set(after.items.map((i) => i.questionId)).size).toBe(13);
+    expect(after.items).toHaveLength(15);
+    expect(new Set(after.items.map((i) => i.questionId)).size).toBe(15);
   });
 
   it("renders the replacement in the evaluation and the PDF", async () => {
