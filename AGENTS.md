@@ -977,6 +977,6 @@ advance or read `OralRotationState`; the table is kept for historical data.
 Backend 489 (oral suites: randomize 15, scoring 34, service 40, PDF/delete 41,
 snapshot 18, quality 33, theme migration 5, import 2026 15, import 2026-12 11).
 Frontend 298 (parity 14, percent UI 9, detail review 11). Frontend build ✓.
-Backend `tsc` still has the documented pre-existing errors in unrelated files
-(e.g. `api/helpers.ts`, `importer/gviz-client.ts`, `lib/validate.ts`); the
-changed oral files add none.
+Backend `tsc` reports 91 pre-existing errors in unrelated files (`api.test.ts`
+58, `auth.test.ts` 21, `live-import`, `validate`, gviz, `api/helpers.ts`); the
+changed oral files report none.

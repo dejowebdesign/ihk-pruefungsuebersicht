@@ -30,6 +30,11 @@ import { createApp } from "../src/api/app";
 import { makeRequester } from "./helpers/request";
 
 const TEST_TOKEN = "oral-test-token-do-not-use-in-prod-0123456789abcdef";
+
+/** `Response.json()` is typed `unknown` in this project; tests assert on it. */
+async function readJson<T = any>(res: Response): Promise<T> {
+  return (await res.json()) as T;
+}
 // 431 (Phase 11) + 173 reconciled questions from Extrahierte_Pruefungsfragen.xlsx
 // = 604. Exact/content duplicates and duplicate Excel rows were not imported.
 const SEED_QUESTION_COUNT = 604;
@@ -335,7 +340,7 @@ describe("oral API routes", () => {
     expect((await app.request("/api/oral/themes")).status).toBe(401);
     const res = await req("/api/oral/themes");
     expect(res.status).toBe(200);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data.length).toBe(9);
     expect(body.data.map((t: { name: string }) => t.name)).toEqual(ORAL_THEMES.map((t) => t.name));
     expect(body.data.reduce((s: number, t: { weight: number }) => s + t.weight, 0)).toBe(
@@ -356,7 +361,7 @@ describe("oral API routes", () => {
     expect((await app.request("/api/oral/pool?limit=500")).status).toBe(401);
     const res = await req("/api/oral/pool?limit=500");
     expect(res.status).toBe(200);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.pagination.total).toBe(SEED_QUESTION_COUNT);
   });
 
@@ -376,20 +381,20 @@ describe("oral API routes", () => {
       body: JSON.stringify({ candidateName: "API Pruefling", examiner: "Pruefer API" }),
     });
     expect(res.status).toBe(201);
-    examId = (await res.json()).examId;
+    examId = (await readJson<{ examId: string }>(res)).examId;
     expect(examId).toBeTruthy();
   });
 
   it("GET /api/oral/exams lists the created exam", async () => {
     const res = await req("/api/oral/exams?limit=100");
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data.some((e: { id: string }) => e.id === examId)).toBe(true);
   });
 
   it("GET /api/oral/exams/:id returns 15 questions, 9 breakdown rows and weightPercent", async () => {
     const res = await req(`/api/oral/exams/${examId}`);
     expect(res.status).toBe(200);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.items.length).toBe(15);
     expect(body.candidate.name).toBe("API Pruefling");
     expect(body.breakdown).toHaveLength(9);
@@ -426,7 +431,7 @@ describe("oral API routes", () => {
       });
       expect(res.status).toBe(200);
     }
-    const body = await (await req(`/api/oral/exams/${examId}/score`)).json();
+    const body = await readJson(await req(`/api/oral/exams/${examId}/score`));
     expect(body.percent).toBe(100);
     expect(body.result).toBe("Bestanden");
     expect(body.totalPoints).toBeUndefined();
@@ -463,7 +468,7 @@ describe("oral API routes", () => {
       headers: authHeaders(),
     });
     expect(res.status).toBe(200);
-    const body = await (await req(`/api/oral/exams/${examId}`)).json();
+    const body = await readJson(await req(`/api/oral/exams/${examId}`));
     expect(body.status).toBe("completed");
     expect(body.percent).toBe(100);
   });
@@ -600,7 +605,7 @@ describe("historical exams are immutable across pool/theme changes", () => {
       mulberry32(31),
     );
     const res = await req(`/api/oral/exams/${examId}`);
-    const body = await res.json();
+    const body = await readJson(res);
     const names = body.breakdown.map((b: { themeName: string }) => b.themeName);
     expect(names).toContain("Gewerberecht");
     expect(names).toContain("Recht der oeffentlichen Sicherheit und Ordnung");

@@ -26,6 +26,11 @@ import { createApp } from "../src/api/app";
 import { bootstrapAdmin } from "../src/auth/service";
 
 const TEST_TOKEN = "pdf-delete-token-do-not-use-in-prod-0123456789ab";
+
+/** `Response.json()` is typed `unknown` in this project; tests assert on it. */
+async function readJson<T = any>(res: Response): Promise<T> {
+  return (await res.json()) as T;
+}
 const ADMIN_PW = "pdf-admin-passwort-123";
 const EXAMINER_PW = "pdf-pruefer-passwort-456";
 
@@ -726,7 +731,7 @@ describe("exam deletion", () => {
       headers: adminToken(),
     });
     expect(res.status).toBe(400);
-    expect((await res.json()).error).toMatch(/confirmation/i);
+    expect((await readJson<{ error: string }>(res)).error).toMatch(/confirmation/i);
     // Nothing was deleted.
     expect(await client.oralExam.findUnique({ where: { id: examId } })).toBeTruthy();
   });
@@ -760,7 +765,7 @@ describe("exam deletion", () => {
       headers: adminToken(),
     });
     expect(res.status).toBe(200);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.deletedItems).toBe(ORAL_QUESTIONS_PER_EXAM);
 
     expect(await client.oralExam.findUnique({ where: { id: examId } })).toBeNull();
@@ -823,7 +828,7 @@ describe("exam deletion", () => {
       headers: adminToken(),
     });
     expect(res.status).toBe(200);
-    expect((await res.json()).deletedCandidates).toEqual([exam!.candidateId]);
+    expect((await readJson<{ deletedCandidates: string[] }>(res)).deletedCandidates).toEqual([exam!.candidateId]);
     expect(await client.oralCandidate.findUnique({ where: { id: exam!.candidateId } })).toBeNull();
   });
 
@@ -901,7 +906,7 @@ describe("exam deletion", () => {
       headers: adminToken(),
     });
     const res = await app.request("/api/oral/exams?limit=200", { headers: adminToken() });
-    const ids = (await res.json()).data.map((e: { id: string }) => e.id);
+    const ids = (await readJson<{ data: Array<{ id: string }> }>(res)).data.map((e) => e.id);
     expect(ids).not.toContain(examId);
   });
 });
