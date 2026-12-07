@@ -1,12 +1,13 @@
-// Phase 11 — the oral-exam UI shows PERCENTAGES only.
+// Phase 19 — the oral-exam UI shows PERCENTAGES only, the 9 themes are
+// separate and every new exam has exactly 15 questions.
 //
 // These tests render the REAL page component against a stubbed fetch, so they
-// fail if a points value, a "Punkte" label or a point bar ever comes back.
-// The per-theme breakdown comes from the backend payload (exam.breakdown).
+// fail if a points value, a "Punkte" label, a point bar or a merged
+// Gewerbe/RdOesO theme ever comes back.
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
-import type { OralExam } from "@/lib/api";
+import type { OralExam, OralExamQuestion } from "@/lib/api";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/muendliche-pruefung/e1",
@@ -14,18 +15,39 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
+const CORE = 2 / 12 * 100; // 16.666…
+const SINGLE = 1 / 12 * 100; // 8.333…
+
+const THEMES: Array<{ name: string; weight: number; asked: number; percent: number }> = [
+  { name: "Buergerliches Gesetzbuch / Jedermannsrechte", weight: CORE, asked: 2, percent: 100 },
+  { name: "Straf- und Verfahrensrecht", weight: CORE, asked: 2, percent: 100 },
+  { name: "Umgang mit Menschen / Deeskalation", weight: CORE, asked: 2, percent: 100 },
+  { name: "Gewerberecht", weight: SINGLE, asked: 2, percent: 50 },
+  { name: "Recht der oeffentlichen Sicherheit und Ordnung", weight: SINGLE, asked: 2, percent: 100 },
+  { name: "Datenschutzrecht", weight: SINGLE, asked: 1, percent: 100 },
+  { name: "Unfallverhuetungsvorschriften", weight: SINGLE, asked: 1, percent: 0 },
+  { name: "Umgang mit Waffen", weight: SINGLE, asked: 1, percent: 100 },
+  { name: "Grundlagen der Sicherheitstechnik", weight: SINGLE, asked: 2, percent: 50 },
+];
+
+const ITEMS: OralExamQuestion[] = THEMES.flatMap((t, ti) =>
+  Array.from({ length: t.asked }, (_, i) => ({
+    id: `i${ti}-${i}`,
+    examId: "e1",
+    questionId: `p${ti}-${i}`,
+    orderKey: THEMES.slice(0, ti).reduce((s, x) => s + x.asked, 0) + i + 1,
+    themeName: t.name,
+    weight: t.weight === CORE ? 2 : 1,
+    weightPercent: t.weight,
+    rating: "richtig" as const,
+    note: i === 0 ? "Sehr sicher" : null,
+    candidateAnswer: i === 0 ? "Meine Antwort" : null,
+    question: { excelId: `X-${ti}-${i}`, question: `Frage ${ti + 1}?`, answer: "Antwort", source: null },
+  })),
+);
+
 /** An exam whose stored percent is 77.5 (the mixed-exam example). */
 function makeExam(over: Partial<OralExam> = {}): OralExam {
-  const themes: Array<[string, number, number]> = [
-    ["Buergerliches Gesetzbuch / Jedermannsrechte", 100, 18],
-    ["Straf- und Verfahrensrecht", 50, 18],
-    ["Umgang mit Menschen / Deeskalation", 75, 18],
-    ["Recht der oeffentlichen Sicherheit und Ordnung einschliesslich Gewerberecht", 100, 10],
-    ["Datenschutzrecht", 100, 9],
-    ["Unfallverhuetungsvorschriften", 0, 9],
-    ["Umgang mit Waffen", 100, 9],
-    ["Grundlagen der Sicherheitstechnik", 100, 9],
-  ];
   return {
     id: "e1",
     candidateId: "c1",
@@ -40,26 +62,15 @@ function makeExam(over: Partial<OralExam> = {}): OralExam {
     totalPoints: 0,
     percent: 77.5,
     result: "Bestanden",
-    breakdown: themes.map(([themeName, percent, weight]) => ({
-      themeName,
-      weight,
-      asked: weight === 18 || weight === 10 ? 2 : 1,
-      achieved: 0,
-      percent,
-      contribution: (percent / 100) * weight,
+    breakdown: THEMES.map((t) => ({
+      themeName: t.name,
+      weight: t.weight,
+      asked: t.asked,
+      achieved: (t.percent / 100) * t.asked,
+      percent: t.percent,
+      contribution: (t.percent / 100) * t.weight,
     })),
-    items: [
-      {
-        id: "i1",
-        orderKey: 1,
-        themeName: themes[0][0],
-        weight: 18,
-        rating: "richtig",
-        note: "Sehr sicher",
-        candidateAnswer: "Meine Antwort",
-        question: { excelId: "BGB-01", question: "Frage 1?", answer: "Antwort 1", source: null },
-      },
-    ],
+    items: ITEMS,
     ...over,
   };
 }
@@ -119,18 +130,28 @@ describe("oral result screen — percent only", () => {
     expect(text).not.toMatch(/\d+\s*\/\s*100\s*Punkte/);
   });
 
-  it("renders the per-theme breakdown with Ergebnis, Gewichtung and Beitrag", async () => {
+  it("renders the per-theme breakdown with 9 separate themes and new weights", async () => {
     mockApi(makeExam());
     await renderExamPage();
     const table = screen.getByText("Auswertung nach Themengebiet").closest("details")!;
     const rows = within(table).getAllByRole("row");
-    // header + 8 themes + total row
-    expect(rows.length).toBe(10);
+    // header + 9 themes + total row
+    expect(rows.length).toBe(11);
 
-    // BGB: 100 % result, 18 % weight, 18 % contribution
     const bgb = rows.find((r) => r.textContent?.includes("Buergerliches Gesetzbuch"))!;
     expect(bgb.textContent).toContain("100 %");
-    expect(bgb.textContent).toContain("18 %");
+    expect(bgb.textContent).toContain("16,67 %");
+
+    const gew = rows.find((r) => r.textContent?.includes("Gewerberecht"))!;
+    expect(gew.textContent).toContain("8,33 %");
+
+    const rd = rows.find((r) =>
+      r.textContent?.includes("Recht der oeffentlichen Sicherheit und Ordnung"),
+    )!;
+    expect(rd.textContent).toContain("8,33 %");
+
+    // The Phase 11 merged label must not come back.
+    expect(table.textContent).not.toContain("einschliesslich Gewerberecht");
 
     // The total row carries the overall result, unrounded.
     expect(within(table).getByText("Gesamtergebnis")).toBeTruthy();
@@ -145,11 +166,11 @@ describe("oral result screen — percent only", () => {
         breakdown: [
           {
             themeName: "Buergerliches Gesetzbuch / Jedermannsrechte",
-            weight: 18,
+            weight: CORE,
             asked: 2,
             achieved: 1.5,
             percent: 75,
-            contribution: 13.5,
+            contribution: 12.5,
           },
         ],
       }),
@@ -165,35 +186,75 @@ describe("oral result screen — percent only", () => {
     expect(screen.getByText("PDF öffnen")).toBeTruthy();
     expect(screen.getByText("PDF-Auswertung herunterladen")).toBeTruthy();
   });
-});
 
-describe("oral take screen — percent only", () => {
-  it("shows the theme weight in percent and no point values on the rating buttons", async () => {
+  it("still renders a historical Phase 11 exam (8 themes, old weights)", async () => {
     mockApi(
       makeExam({
-        status: "in_progress",
-        result: null,
-        percent: 18,
-        items: [
+        status: "completed",
+        percent: 50,
+        breakdown: [
           {
-            id: "i1",
-            orderKey: 1,
-            themeName: "Buergerliches Gesetzbuch / Jedermannsrechte",
-            weight: 18,
-            rating: null,
-            note: null,
-            question: { excelId: "BGB-01", question: "Frage 1?", answer: "Antwort 1" },
+            themeName: "Recht der oeffentlichen Sicherheit und Ordnung einschliesslich Gewerberecht",
+            weight: 10,
+            asked: 2,
+            achieved: 1,
+            percent: 50,
+            contribution: 5,
           },
         ],
       }),
     );
     await renderExamPage();
+    const table = screen.getByText("Auswertung nach Themengebiet").closest("details")!;
+    expect(table.textContent).toContain("einschliesslich Gewerberecht");
+    expect(table.textContent).toContain("50,00 %");
+  });
+});
+
+describe("oral take screen — 15 questions and percent weights", () => {
+  it("shows 'Frage 1 von 15', the progress bar and the core theme weight", async () => {
+    mockApi(makeExam({ status: "in_progress", result: null, percent: 0 }));
+    await renderExamPage();
+    expect(screen.getByText("Frage 1 von 15")).toBeTruthy();
+    const bar = document.querySelector(".oral-progress__fill") as HTMLElement;
+    // 1/15 ≈ 6.67 % → rounded to 7 %.
+    expect(bar.style.width).toBe("7%");
     const takeText = document.body.textContent ?? "";
-    expect(takeText).toContain("Gewichtung: 18 %");
+    expect(takeText).toContain("Gewichtung: 16,67 %");
     // Rating buttons describe the share, not points.
-    expect(screen.getByText("100 %")).toBeTruthy();
-    expect(screen.getByText("50 %")).toBeTruthy();
-    expect(screen.getByText("0 %")).toBeTruthy();
+    expect(screen.getAllByText("100 %").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("50 %").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("0 %").length).toBeGreaterThan(0);
     expect(document.body.textContent).not.toMatch(/Pkt\./);
+  });
+
+  it("shows the single-weight theme weight on its question", async () => {
+    const items = ITEMS.map((it) => ({ ...it }));
+    mockApi(
+      makeExam({
+        status: "in_progress",
+        result: null,
+        percent: 0,
+        items: items.slice(6, 8), // the two Gewerberecht questions
+      }),
+    );
+    await renderExamPage();
+    expect(screen.getByText("Frage 1 von 2")).toBeTruthy();
+    expect(document.body.textContent).toContain("Gewichtung: 8,33 %");
+    expect(document.body.textContent).toContain("Gewerberecht");
+  });
+
+  it("lists all 15 questions in the Fragenübersicht with separate theme names", async () => {
+    mockApi(makeExam({ status: "in_progress", result: null, percent: 0 }));
+    await renderExamPage();
+    expect(screen.getByText("Fragenübersicht (15)")).toBeTruthy();
+    const details = screen.getByText("Fragenübersicht (15)").closest("details")!;
+    const rows = within(details).getAllByRole("row");
+    // header + 15 questions
+    expect(rows.length).toBe(16);
+    const text = details.textContent ?? "";
+    expect(text).toContain("Gewerberecht");
+    expect(text).toContain("Recht der oeffentlichen Sicherheit und Ordnung");
+    expect(text).not.toContain("einschliesslich Gewerberecht");
   });
 });

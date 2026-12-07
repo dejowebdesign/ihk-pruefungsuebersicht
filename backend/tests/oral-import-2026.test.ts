@@ -14,7 +14,7 @@
 
 import { describe, it, expect } from "vitest";
 import seedRaw from "../prisma/seed/oral-questions.json";
-import { ORAL_THEMES } from "../src/oral/themes";
+import { ORAL_THEMES, ORAL_TOTAL_WEIGHT_UNITS } from "../src/oral/themes";
 
 type SeedRow = {
   excelId: string;
@@ -439,8 +439,8 @@ describe("2026 import — the 35 new questions", () => {
 
   it("does not touch the exam structure (8 themes, weights summing to 100 %)", () => {
     // Guard against the import leaking into the exam logic.
-    expect(ORAL_THEMES).toHaveLength(8);
-    expect(ORAL_THEMES.reduce((s, t) => s + t.weight, 0)).toBe(100);
+    expect(ORAL_THEMES).toHaveLength(9);
+    expect(ORAL_THEMES.reduce((s, t) => s + t.weight, 0)).toBe(ORAL_TOTAL_WEIGHT_UNITS);
     expect(ORAL_THEMES.filter((t) => t.name === "Unfallverhuetungsvorschriften")).toHaveLength(1);
   });
 });

@@ -1,7 +1,7 @@
 "use client";
 // Result / post-exam review of a completed oral exam.
 //
-// Shown only for COMPLETED exams. Every one of the 13 questions that were
+// Shown only for COMPLETED exams. Every one of the 15 questions that were
 // actually asked is rendered as a collapsible card so the candidate can work
 // through the exam afterwards:
 //

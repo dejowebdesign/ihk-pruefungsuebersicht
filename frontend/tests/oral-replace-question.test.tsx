@@ -19,7 +19,8 @@ const THEMES = [
   "Buergerliches Gesetzbuch / Jedermannsrechte",
   "Straf- und Verfahrensrecht",
   "Umgang mit Menschen / Deeskalation",
-  "Recht der oeffentlichen Sicherheit und Ordnung einschliesslich Gewerberecht",
+  "Gewerberecht",
+  "Recht der oeffentlichen Sicherheit und Ordnung",
   "Datenschutzrecht",
   "Unfallverhuetungsvorschriften",
   "Umgang mit Waffen",
@@ -27,7 +28,7 @@ const THEMES = [
 ];
 
 function makeItems(): OralExamQuestion[] {
-  return Array.from({ length: 13 }, (_, i) => {
+  return Array.from({ length: 15 }, (_, i) => {
     const order = i + 1;
     return {
       id: `i${order}`,
@@ -35,7 +36,8 @@ function makeItems(): OralExamQuestion[] {
       questionId: `q${order}`,
       orderKey: order,
       themeName: THEMES[i % THEMES.length],
-      weight: i < 4 ? 18 : 9,
+      weight: i < 3 ? 2 : 1,
+      weightPercent: i < 3 ? 100 / 6 : 100 / 12,
       rating: null,
       note: null,
       candidateAnswer: null,

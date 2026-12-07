@@ -1,6 +1,7 @@
 // Service-level integration tests: exam creation, persistence, rating, the
-// weighted PERCENTAGE scoring (Phase 11), the persisted rotation, the oral API
-// routes, and the immutability of historical exams. Uses an isolated SQLite DB.
+// weighted percentage scoring (Phase 19 unit model), the retired rotation, the
+// oral API routes, and the immutability of historical exams. Uses an isolated
+// SQLite DB.
 
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { PrismaClient } from "@prisma/client";
@@ -14,21 +15,26 @@ import {
   createExam,
   rateQuestion,
   completeExam,
-  SCORING_VERSION_PERCENT,
+  SCORING_VERSION_PERCENT_15,
 } from "../src/oral/service";
 import { mulberry32 } from "../src/oral/randomize";
 import {
   ORAL_THEMES,
   ORAL_QUESTIONS_PER_EXAM,
-  ORAL_MAIN_THEME_NAMES,
-  ORAL_OTHER_THEME_NAMES,
-  ORAL_ROTATION_THEMES,
+  ORAL_CORE_THEME_NAMES,
+  ORAL_TOTAL_WEIGHT_UNITS,
+  ORAL_MERGED_THEME_NAME,
 } from "../src/oral/themes";
 import { readRotation } from "../src/oral/rotation";
 import { createApp } from "../src/api/app";
 import { makeRequester } from "./helpers/request";
 
 const TEST_TOKEN = "oral-test-token-do-not-use-in-prod-0123456789abcdef";
+
+/** `Response.json()` is typed `unknown` in this project; tests assert on it. */
+async function readJson<T = any>(res: Response): Promise<T> {
+  return (await res.json()) as T;
+}
 // 431 (Phase 11) + 173 reconciled questions from Extrahierte_Pruefungsfragen.xlsx
 // = 604. Exact/content duplicates and duplicate Excel rows were not imported.
 const SEED_QUESTION_COUNT = 604;
@@ -98,10 +104,10 @@ async function scoreOf(examId: string) {
   return e!;
 }
 
-describe("exam creation — the 13-question distribution", () => {
+describe("exam creation — the 15-question distribution", () => {
   let examId: string;
 
-  it("creates an exam with a persisted 13-question set", async () => {
+  it("creates an exam with a persisted 15-question set", async () => {
     const res = await createExam(
       client,
       { candidateName: "Max Mustermann", examiner: "Pruefer A" },
@@ -110,45 +116,86 @@ describe("exam creation — the 13-question distribution", () => {
     examId = res.examId;
     const items = await loadItems(examId);
     expect(items.length).toBe(ORAL_QUESTIONS_PER_EXAM);
-    expect(items.map((i) => i.orderKey)).toEqual(Array.from({ length: 13 }, (_, i) => i + 1));
-    expect(new Set(items.map((i) => i.questionId)).size).toBe(13);
+    expect(items.length).toBe(15);
+    expect(items.map((i) => i.orderKey)).toEqual(Array.from({ length: 15 }, (_, i) => i + 1));
+    expect(new Set(items.map((i) => i.questionId)).size).toBe(15);
     for (const it of items) {
       expect(await client.oralQuestion.findUnique({ where: { id: it.questionId } })).toBeTruthy();
     }
   });
 
-  it("draws exactly 2 questions from each of the 4 main themes", async () => {
+  it("draws exactly the configured number from every theme", async () => {
     const items = await loadItems(examId);
-    for (const name of ORAL_MAIN_THEME_NAMES) {
-      expect(items.filter((i) => i.themeName === name)).toHaveLength(2);
+    for (const theme of ORAL_THEMES) {
+      expect(items.filter((i) => i.themeName === theme.name)).toHaveLength(
+        theme.questionsPerExam,
+      );
     }
   });
 
-  it("draws at least 1 question from each of the 4 other themes", async () => {
+  it("uses the required 2/2/2/2/2/1/1/1/2 distribution", async () => {
     const items = await loadItems(examId);
-    for (const name of ORAL_OTHER_THEME_NAMES) {
-      expect(items.filter((i) => i.themeName === name).length).toBeGreaterThanOrEqual(1);
-    }
+    const counts = new Map<string, number>();
+    for (const i of items) counts.set(i.themeName, (counts.get(i.themeName) ?? 0) + 1);
+    expect(ORAL_THEMES.map((t) => [t.name, counts.get(t.name)])).toEqual([
+      ["Buergerliches Gesetzbuch / Jedermannsrechte", 2],
+      ["Straf- und Verfahrensrecht", 2],
+      ["Umgang mit Menschen / Deeskalation", 2],
+      ["Gewerberecht", 2],
+      ["Recht der oeffentlichen Sicherheit und Ordnung", 2],
+      ["Datenschutzrecht", 1],
+      ["Unfallverhuetungsvorschriften", 1],
+      ["Umgang mit Waffen", 1],
+      ["Grundlagen der Sicherheitstechnik", 2],
+    ]);
   });
 
-  it("covers all 8 themes and never exceeds 2 per theme", async () => {
+  it("covers all 9 themes and never exceeds 2 per theme", async () => {
     const items = await loadItems(examId);
-    expect(new Set(items.map((i) => i.themeName)).size).toBe(8);
+    expect(new Set(items.map((i) => i.themeName)).size).toBe(9);
     const counts = new Map<string, number>();
     for (const i of items) counts.set(i.themeName, (counts.get(i.themeName) ?? 0) + 1);
     for (const [, c] of counts) expect(c).toBeLessThanOrEqual(2);
   });
 
-  it("snapshots the THEME weight on every item", async () => {
+  it("keeps Gewerberecht and RdOesO as separate themes", async () => {
+    const items = await loadItems(examId);
+    const gew = items.filter((i) => i.themeName === "Gewerberecht");
+    const rd = items.filter(
+      (i) => i.themeName === "Recht der oeffentlichen Sicherheit und Ordnung",
+    );
+    expect(gew).toHaveLength(2);
+    expect(rd).toHaveLength(2);
+    for (const it of gew) {
+      const q = await client.oralQuestion.findUnique({ where: { id: it.questionId } });
+      expect(q!.excelId.startsWith("Gewerberecht-")).toBe(true);
+    }
+    for (const it of rd) {
+      const q = await client.oralQuestion.findUnique({ where: { id: it.questionId } });
+      expect(q!.excelId.startsWith("Gewerberecht-")).toBe(false);
+    }
+  });
+
+  it("snapshots the THEME weight units on every item", async () => {
     const items = await loadItems(examId);
     for (const i of items) {
       const def = ORAL_THEMES.find((t) => t.name === i.themeName)!;
       expect(i.weight).toBe(def.weight);
     }
+    for (const name of ORAL_CORE_THEME_NAMES) {
+      for (const i of items.filter((x) => x.themeName === name)) expect(i.weight).toBe(2);
+    }
   });
 
-  it("marks the exam as the percentage scoring version", async () => {
-    expect((await scoreOf(examId)).scoringVersion).toBe(SCORING_VERSION_PERCENT);
+  it("marks the exam as the new unit-weighted scoring version", async () => {
+    expect((await scoreOf(examId)).scoringVersion).toBe(SCORING_VERSION_PERCENT_15);
+    expect(SCORING_VERSION_PERCENT_15).toBe(3);
+  });
+
+  it("does NOT advance the retired rotation counter", async () => {
+    const before = await readRotation(client);
+    await createExam(client, { candidateName: `NoRotation ${Date.now()}` }, mulberry32(9));
+    expect(await readRotation(client)).toBe(before);
   });
 });
 
@@ -165,7 +212,7 @@ describe("weighted percentage scoring end to end", () => {
     expect(e.result).toBe("Nicht bestanden");
   });
 
-  it("all 13 richtig → exactly 100 %", async () => {
+  it("all 15 richtig → exactly 100 %", async () => {
     const items = await loadItems(examId);
     for (const it of items) await rateQuestion(client, examId, it.orderKey, { rating: "richtig" });
     const e = await scoreOf(examId);
@@ -173,7 +220,7 @@ describe("weighted percentage scoring end to end", () => {
     expect(e.result).toBe("Bestanden");
   });
 
-  it("all 13 teilweise richtig → exactly 50 % (threshold, still passes)", async () => {
+  it("all 15 teilweise richtig → exactly 50 % (threshold, still passes)", async () => {
     const items = await loadItems(examId);
     for (const it of items)
       await rateQuestion(client, examId, it.orderKey, { rating: "teilweise richtig" });
@@ -182,7 +229,7 @@ describe("weighted percentage scoring end to end", () => {
     expect(e.result).toBe("Bestanden");
   });
 
-  it("all 13 falsch → 0 % and Nicht bestanden", async () => {
+  it("all 15 falsch → 0 % and Nicht bestanden", async () => {
     const items = await loadItems(examId);
     for (const it of items) await rateQuestion(client, examId, it.orderKey, { rating: "falsch" });
     const e = await scoreOf(examId);
@@ -190,52 +237,50 @@ describe("weighted percentage scoring end to end", () => {
     expect(e.result).toBe("Nicht bestanden");
   });
 
-  it("only BGB fully correct → exactly 18 %", async () => {
+  it("only BGB fully correct → exactly one sixth (16.67 %)", async () => {
     const items = await loadItems(examId);
     for (const it of items) {
-      const correct = it.themeName === ORAL_MAIN_THEME_NAMES[0];
+      const correct = it.themeName === ORAL_CORE_THEME_NAMES[0];
       await rateQuestion(client, examId, it.orderKey, { rating: correct ? "richtig" : "falsch" });
     }
-    expect((await scoreOf(examId)).percent).toBe(18);
+    expect((await scoreOf(examId)).percent).toBeCloseTo(100 / 6, 10);
   });
 
-  it("only RdOesO incl. Gewerberecht fully correct → exactly 10 %", async () => {
+  it("only Gewerberecht fully correct → exactly 8.33 %", async () => {
     const items = await loadItems(examId);
     for (const it of items) {
-      const correct = it.themeName === ORAL_MAIN_THEME_NAMES[3];
+      const correct = it.themeName === "Gewerberecht";
       await rateQuestion(client, examId, it.orderKey, { rating: correct ? "richtig" : "falsch" });
     }
-    expect((await scoreOf(examId)).percent).toBe(10);
+    expect((await scoreOf(examId)).percent).toBeCloseTo(100 / 12, 10);
   });
 
-  it("half of the two BGB questions → exactly 9 %", async () => {
+  it("half of the two BGB questions → exactly 8.33 %", async () => {
     const items = await loadItems(examId);
-    const bgb = items.filter((i) => i.themeName === ORAL_MAIN_THEME_NAMES[0]);
+    const bgb = items.filter((i) => i.themeName === ORAL_CORE_THEME_NAMES[0]);
     for (const it of items) await rateQuestion(client, examId, it.orderKey, { rating: "falsch" });
     await rateQuestion(client, examId, bgb[0].orderKey, { rating: "richtig" });
-    expect((await scoreOf(examId)).percent).toBe(9);
+    expect((await scoreOf(examId)).percent).toBeCloseTo(100 / 12, 10);
   });
 
-  it("one richtig + one teilweise richtig in BGB → exactly 13.5 %", async () => {
+  it("one richtig + one teilweise richtig in BGB → exactly 12.5 %", async () => {
     const items = await loadItems(examId);
-    const bgb = items.filter((i) => i.themeName === ORAL_MAIN_THEME_NAMES[0]);
+    const bgb = items.filter((i) => i.themeName === ORAL_CORE_THEME_NAMES[0]);
     for (const it of items) await rateQuestion(client, examId, it.orderKey, { rating: "falsch" });
     await rateQuestion(client, examId, bgb[0].orderKey, { rating: "richtig" });
     await rateQuestion(client, examId, bgb[1].orderKey, { rating: "teilweise richtig" });
-    expect((await scoreOf(examId)).percent).toBe(13.5);
+    expect((await scoreOf(examId)).percent).toBe(12.5);
   });
 
   it("below the threshold → Nicht bestanden", async () => {
     const items = await loadItems(examId);
-    const rd = ORAL_MAIN_THEME_NAMES[3];
-    const bgb = ORAL_MAIN_THEME_NAMES[0];
     for (const it of items) await rateQuestion(client, examId, it.orderKey, { rating: "falsch" });
-    for (const it of items.filter((i) => i.themeName === rd))
+    for (const it of items.filter((i) => i.themeName === "Gewerberecht"))
       await rateQuestion(client, examId, it.orderKey, { rating: "richtig" });
-    const bgbItems = items.filter((i) => i.themeName === bgb);
-    await rateQuestion(client, examId, bgbItems[0].orderKey, { rating: "richtig" });
+    const bgb = items.filter((i) => i.themeName === ORAL_CORE_THEME_NAMES[0]);
+    await rateQuestion(client, examId, bgb[0].orderKey, { rating: "richtig" });
     const e = await scoreOf(examId);
-    expect(e.percent).toBe(19); // 10 (RdOesO) + 9 (half of BGB)
+    expect(e.percent).toBeCloseTo(100 / 6, 10); // 8.33 + 8.33
     expect(e.result).toBe("Nicht bestanden");
   });
 
@@ -264,72 +309,8 @@ describe("weighted percentage scoring end to end", () => {
   });
 });
 
-describe("persisted rotation of the 13th question", () => {
-  it("advances once per created exam and persists in the DB", async () => {
-    const start = await readRotation(client);
-    await createExam(client, { candidateName: `Rot A ${Date.now()}` }, mulberry32(1));
-    expect(await readRotation(client)).toBe(start + 1);
-    await createExam(client, { candidateName: `Rot B ${Date.now()}` }, mulberry32(2));
-    expect(await readRotation(client)).toBe(start + 2);
-  });
-
-  it("cycles the 13th-question theme through all 4 rotation themes", async () => {
-    const seen: string[] = [];
-    for (let i = 0; i < ORAL_ROTATION_THEMES.length; i++) {
-      const before = await readRotation(client);
-      const { examId } = await createExam(
-        client,
-        { candidateName: `RotCycle ${Date.now()} ${i}` },
-        mulberry32(100 + i),
-      );
-      const expected = ORAL_ROTATION_THEMES[before % ORAL_ROTATION_THEMES.length];
-      const items = await loadItems(examId);
-      const counts = new Map<string, number>();
-      for (const it of items) counts.set(it.themeName, (counts.get(it.themeName) ?? 0) + 1);
-      // The rotating theme received the extra (2nd) question.
-      expect(counts.get(expected)).toBe(2);
-      seen.push(expected);
-    }
-    expect(seen).toEqual([...ORAL_ROTATION_THEMES]);
-  });
-
-  it("survives a simulated restart (state is in the DB, not in memory)", async () => {
-    const before = await readRotation(client);
-    const fresh = new PrismaClient({ datasources: { db: { url: `file:${dbPath}` } } });
-    try {
-      const state = await fresh.oralRotationState.findUnique({ where: { id: "oral-rotation" } });
-      expect(state!.counter).toBe(before);
-    } finally {
-      await fresh.$disconnect();
-    }
-  });
-
-  it("does not burn a rotation slot when creation fails", async () => {
-    const before = await readRotation(client);
-    // Emptying a main theme makes drawExam throw inside the transaction.
-    const victim = ORAL_MAIN_THEME_NAMES[0];
-    const moved = await client.oralQuestion.findMany({
-      where: { theme: { name: victim } },
-      select: { id: true, themeId: true },
-    });
-    const other = await client.oralTheme.findFirst({ where: { name: { not: victim } } });
-    await client.oralQuestion.updateMany({
-      where: { theme: { name: victim } },
-      data: { themeId: other!.id },
-    });
-    try {
-      await expect(
-        createExam(client, { candidateName: `Fail ${Date.now()}` }, mulberry32(3)),
-      ).rejects.toThrow();
-      expect(await readRotation(client)).toBe(before);
-    } finally {
-      for (const q of moved) {
-        await client.oralQuestion.update({ where: { id: q.id }, data: { themeId: q.themeId } });
-      }
-    }
-  });
-
-  it("hands out distinct slots under parallel exam starts", async () => {
+describe("parallel exam starts (no rotation, no lost slots)", () => {
+  it("creates N independent 15-question exams and leaves rotation untouched", async () => {
     const before = await readRotation(client);
     const N = 8;
     const results = await Promise.all(
@@ -338,12 +319,16 @@ describe("persisted rotation of the 13th question", () => {
       ),
     );
     expect(results).toHaveLength(N);
-    // Every creation advanced the counter exactly once: no lost update.
-    expect(await readRotation(client)).toBe(before + N);
+    expect(await readRotation(client)).toBe(before);
     for (const r of results) {
       const items = await loadItems(r.examId);
-      expect(items).toHaveLength(13);
-      expect(new Set(items.map((i) => i.questionId)).size).toBe(13);
+      expect(items).toHaveLength(15);
+      expect(new Set(items.map((i) => i.questionId)).size).toBe(15);
+      for (const theme of ORAL_THEMES) {
+        expect(items.filter((i) => i.themeName === theme.name)).toHaveLength(
+          theme.questionsPerExam,
+        );
+      }
     }
   });
 });
@@ -351,21 +336,32 @@ describe("persisted rotation of the 13th question", () => {
 describe("oral API routes", () => {
   let examId: string;
 
-  it("GET /api/oral/themes requires auth and returns 8 themes summing to 100 %", async () => {
+  it("GET /api/oral/themes requires auth and returns 9 themes (12 units)", async () => {
     expect((await app.request("/api/oral/themes")).status).toBe(401);
     const res = await req("/api/oral/themes");
     expect(res.status).toBe(200);
-    const body = await res.json();
-    expect(body.data.length).toBe(8);
+    const body = await readJson(res);
+    expect(body.data.length).toBe(9);
     expect(body.data.map((t: { name: string }) => t.name)).toEqual(ORAL_THEMES.map((t) => t.name));
-    expect(body.data.reduce((s: number, t: { weight: number }) => s + t.weight, 0)).toBe(100);
+    expect(body.data.reduce((s: number, t: { weight: number }) => s + t.weight, 0)).toBe(
+      ORAL_TOTAL_WEIGHT_UNITS,
+    );
+    expect(body.data.find((t: { name: string }) => t.name === "Gewerberecht")).toBeTruthy();
+    expect(
+      body.data.find(
+        (t: { name: string }) => t.name === "Recht der oeffentlichen Sicherheit und Ordnung",
+      ),
+    ).toBeTruthy();
+    expect(
+      body.data.find((t: { name: string }) => t.name === ORAL_MERGED_THEME_NAME),
+    ).toBeUndefined();
   });
 
   it(`GET /api/oral/pool requires auth and returns ${SEED_QUESTION_COUNT} questions`, async () => {
     expect((await app.request("/api/oral/pool?limit=500")).status).toBe(401);
     const res = await req("/api/oral/pool?limit=500");
     expect(res.status).toBe(200);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.pagination.total).toBe(SEED_QUESTION_COUNT);
   });
 
@@ -385,28 +381,36 @@ describe("oral API routes", () => {
       body: JSON.stringify({ candidateName: "API Pruefling", examiner: "Pruefer API" }),
     });
     expect(res.status).toBe(201);
-    examId = (await res.json()).examId;
+    examId = (await readJson<{ examId: string }>(res)).examId;
     expect(examId).toBeTruthy();
   });
 
   it("GET /api/oral/exams lists the created exam", async () => {
     const res = await req("/api/oral/exams?limit=100");
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data.some((e: { id: string }) => e.id === examId)).toBe(true);
   });
 
-  it("GET /api/oral/exams/:id returns 13 questions AND the weighted breakdown", async () => {
+  it("GET /api/oral/exams/:id returns 15 questions, 9 breakdown rows and weightPercent", async () => {
     const res = await req(`/api/oral/exams/${examId}`);
     expect(res.status).toBe(200);
-    const body = await res.json();
-    expect(body.items.length).toBe(13);
+    const body = await readJson(res);
+    expect(body.items.length).toBe(15);
     expect(body.candidate.name).toBe("API Pruefling");
-    expect(body.breakdown).toHaveLength(8);
+    expect(body.breakdown).toHaveLength(9);
     const sum = body.breakdown.reduce(
       (a: number, b: { contribution: number }) => a + b.contribution,
       0,
     );
-    expect(sum).toBe(body.percent);
+    expect(sum).toBeCloseTo(body.percent, 10);
+    const core = body.items.find(
+      (i: { themeName: string }) => i.themeName === ORAL_CORE_THEME_NAMES[0],
+    );
+    const other = body.items.find(
+      (i: { themeName: string }) => i.themeName === "Datenschutzrecht",
+    );
+    expect(core.weightPercent).toBeCloseTo(100 / 6, 10);
+    expect(other.weightPercent).toBeCloseTo(100 / 12, 10);
   });
 
   it("PATCH question without auth → 401", async () => {
@@ -418,7 +422,7 @@ describe("oral API routes", () => {
     expect(res.status).toBe(401);
   });
 
-  it("PATCH all 13 richtig → 100 % and Bestanden, no points in the response", async () => {
+  it("PATCH all 15 richtig → 100 % and Bestanden, no points in the response", async () => {
     for (let order = 1; order <= ORAL_QUESTIONS_PER_EXAM; order++) {
       const res = await req(`/api/oral/exams/${examId}/questions/${order}`, {
         method: "PATCH",
@@ -427,15 +431,21 @@ describe("oral API routes", () => {
       });
       expect(res.status).toBe(200);
     }
-    const body = await (await req(`/api/oral/exams/${examId}/score`)).json();
+    const body = await readJson(await req(`/api/oral/exams/${examId}/score`));
     expect(body.percent).toBe(100);
     expect(body.result).toBe("Bestanden");
     expect(body.totalPoints).toBeUndefined();
     expect(body.maxPoints).toBeUndefined();
   });
 
-  it("PATCH question order 14 → 400", async () => {
-    const res = await req(`/api/oral/exams/${examId}/questions/14`, {
+  it("PATCH question order 16 → 400 (order 15 is valid)", async () => {
+    const ok = await req(`/api/oral/exams/${examId}/questions/15`, {
+      method: "PATCH",
+      headers: authHeaders(),
+      body: JSON.stringify({ rating: "richtig" }),
+    });
+    expect(ok.status).toBe(200);
+    const res = await req(`/api/oral/exams/${examId}/questions/16`, {
       method: "PATCH",
       headers: authHeaders(),
       body: JSON.stringify({ rating: "richtig" }),
@@ -458,7 +468,7 @@ describe("oral API routes", () => {
       headers: authHeaders(),
     });
     expect(res.status).toBe(200);
-    const body = await (await req(`/api/oral/exams/${examId}`)).json();
+    const body = await readJson(await req(`/api/oral/exams/${examId}`));
     expect(body.status).toBe("completed");
     expect(body.percent).toBe(100);
   });
@@ -556,10 +566,10 @@ describe("historical exams are immutable across pool/theme changes", () => {
     expect(after.percent).toBe(16);
   });
 
-  it("historical ratings survive the theme merge", async () => {
-    // A legacy exam whose item snapshots still carry the OLD theme names
-    // (Gewerberecht / RdOesO) must stay readable and scoreable.
-    const cand = await client.oralCandidate.create({ data: { name: `Legacy3 ${Date.now()}` } });
+  it("a Phase 11 exam with the merged theme keeps its original result", async () => {
+    // Phase 11 exams stored the merged theme name and percent weights. The
+    // split must not reinterpret them as the two new themes.
+    const cand = await client.oralCandidate.create({ data: { name: `Phase11 ${Date.now()}` } });
     const pool = await client.oralQuestion.findMany({ take: 2 });
     const exam = await client.oralExam.create({
       data: {
@@ -571,32 +581,35 @@ describe("historical exams are immutable across pool/theme changes", () => {
         percent: 0,
         result: null,
         items: {
-          create: [
-            {
-              questionId: pool[0].id,
-              orderKey: 1,
-              themeName: "Gewerberecht / Bewachungsverordnung",
-              weight: 10,
-              rating: "richtig",
-              points: 0,
-            },
-            {
-              questionId: pool[1].id,
-              orderKey: 2,
-              themeName: "Recht der oeffentlichen Sicherheit und Ordnung",
-              weight: 10,
-              rating: "richtig",
-              points: 0,
-            },
-          ],
+          create: pool.map((q, i) => ({
+            questionId: q.id,
+            orderKey: i + 1,
+            themeName: ORAL_MERGED_THEME_NAME,
+            weight: 10,
+            rating: "richtig",
+            points: 0,
+          })),
         },
       },
     });
-    // Both legacy names normalise to the merged theme, so the two questions
-    // form ONE theme of weight 10 -> 2 of 2 correct = 10 %.
     await rateQuestion(client, exam.id, 1, { rating: "richtig" });
     const after = await scoreOf(exam.id);
-    expect(after.percent).toBe(10);
+    expect(after.scoringVersion).toBe(2);
+    expect(after.percent).toBe(10); // one merged theme, 2/2 correct, weight 10
+  });
+
+  it("new Gewerberecht and RdOesO questions stay separate in a new exam", async () => {
+    const { examId } = await createExam(
+      client,
+      { candidateName: `Split ${Date.now()}` },
+      mulberry32(31),
+    );
+    const res = await req(`/api/oral/exams/${examId}`);
+    const body = await readJson(res);
+    const names = body.breakdown.map((b: { themeName: string }) => b.themeName);
+    expect(names).toContain("Gewerberecht");
+    expect(names).toContain("Recht der oeffentlichen Sicherheit und Ordnung");
+    expect(names).not.toContain(ORAL_MERGED_THEME_NAME);
   });
 });
 
@@ -614,7 +627,7 @@ describe("ensureOralPoolSeeded — startup self-bootstrap", () => {
     }
   });
 
-  it("seeds a fresh deploy with 8 themes, the merged theme, and 604 questions", async () => {
+  it("seeds a fresh deploy with 9 themes, split Gewerbe/RdOesO and 604 questions", async () => {
     const freshPath = path.join(os.tmpdir(), `ihk-oral-bootstrap-${Date.now()}.db`);
     if (fs.existsSync(freshPath)) fs.unlinkSync(freshPath);
     const env = { ...process.env, DATABASE_URL: `file:${freshPath}` };
@@ -629,27 +642,34 @@ describe("ensureOralPoolSeeded — startup self-bootstrap", () => {
 
       const res = await ensureOralPoolSeeded(fresh);
       expect(res.seeded).toBe(true);
-      expect(res.themes).toBe(8);
+      expect(res.themes).toBe(9);
       expect(res.questions).toBe(SEED_QUESTION_COUNT);
 
       const themes = await fresh.oralTheme.findMany({ orderBy: { orderKey: "asc" } });
       expect(themes.map((t) => t.name)).toEqual(ORAL_THEMES.map((t) => t.name));
       expect(themes.map((t) => t.weight)).toEqual(ORAL_THEMES.map((t) => t.weight));
-      expect(themes.reduce((s, t) => s + t.weight, 0)).toBe(100);
-      expect(await fresh.oralTheme.count()).toBe(8);
+      expect(themes.reduce((s, t) => s + t.weight, 0)).toBe(ORAL_TOTAL_WEIGHT_UNITS);
+      expect(await fresh.oralTheme.count()).toBe(9);
       for (const t of themes) {
         expect(await fresh.oralQuestion.count({ where: { themeId: t.id } })).toBeGreaterThan(0);
       }
 
-      // The merged theme holds BOTH the former Gewerberecht and RdOesO content.
-      const merged = themes.find((t) => t.name.startsWith("Recht der oeffentlichen"))!;
-      const mergedQuestions = await fresh.oralQuestion.findMany({
-        where: { themeId: merged.id },
+      const gewerbe = themes.find((t) => t.name === "Gewerberecht")!;
+      const rdoesO = themes.find(
+        (t) => t.name === "Recht der oeffentlichen Sicherheit und Ordnung",
+      )!;
+      const gewQuestions = await fresh.oralQuestion.findMany({
+        where: { themeId: gewerbe.id },
         select: { excelId: true },
       });
-      const prefixes = new Set(mergedQuestions.map((q) => q.excelId.split("-")[0]));
-      expect(prefixes.has("Gewerberecht")).toBe(true);
-      expect(prefixes.has("RdOesO")).toBe(true);
+      const rdQuestions = await fresh.oralQuestion.findMany({
+        where: { themeId: rdoesO.id },
+        select: { excelId: true },
+      });
+      expect(gewQuestions.length).toBe(38);
+      expect(gewQuestions.every((q) => q.excelId.startsWith("Gewerberecht-"))).toBe(true);
+      expect(rdQuestions.every((q) => !q.excelId.startsWith("Gewerberecht-"))).toBe(true);
+      expect(rdQuestions.some((q) => q.excelId.startsWith("RdOesO-"))).toBe(true);
 
       // re-run: idempotent — no duplicates, no count growth
       const res2 = await ensureOralPoolSeeded(fresh);

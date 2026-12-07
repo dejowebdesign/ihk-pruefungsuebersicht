@@ -172,6 +172,11 @@ export interface OralTheme {
   id: string;
   orderKey: number;
   name: string;
+  /**
+   * Weight in integer units for Phase 19 exams (core themes 2, others 1,
+   * sum 12). It is not a percentage; use `weightPercent`/the breakdown for
+   * display.
+   */
   weight: number;
 }
 
@@ -225,6 +230,12 @@ export interface OralExamQuestion {
   orderKey: number;
   themeName: string;
   weight: number;
+  /**
+   * Display percentage of the snapshotted theme weight, computed by the
+   * backend. New exams store integer units (2/1), so `weight` alone must not
+   * be rendered as a percentage.
+   */
+  weightPercent?: number;
   rating: OralRating | null;
   /** Examiner note (Prüferkommentar); null when none was written. */
   note: string | null;

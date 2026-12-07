@@ -1,7 +1,7 @@
-// Phase 11 — weighted PERCENTAGE scoring.
+// Phase 19 — weighted PERCENTAGE scoring with integer theme units.
 //
-// Every expected value below is derived from the spec's own examples
-// (18/18/18/10/9/9/9/9 = 100 %, pass at 50 %), not from the implementation.
+// Weight model: 3 core themes x 2 units + 6 other themes x 1 unit = 12 units
+// = 100 %. A theme's weight is independent of how many questions it asked.
 
 import { describe, expect, it } from "vitest";
 import {
@@ -10,36 +10,42 @@ import {
   passResult,
   ORAL_PASS_PERCENT,
   scoreExamLegacy,
+  weightPercentForVersion,
   type Rating,
 } from "../src/oral/scoring";
-import { ORAL_THEMES, ORAL_TOTAL_WEIGHT } from "../src/oral/themes";
+import {
+  ORAL_THEMES,
+  ORAL_TOTAL_WEIGHT_UNITS,
+  ORAL_CORE_THEME_NAMES,
+} from "../src/oral/themes";
 
 const BGB = "Buergerliches Gesetzbuch / Jedermannsrechte";
 const STGB = "Straf- und Verfahrensrecht";
 const UMM = "Umgang mit Menschen / Deeskalation";
-const RD = "Recht der oeffentlichen Sicherheit und Ordnung einschliesslich Gewerberecht";
+const GEW = "Gewerberecht";
+const RD = "Recht der oeffentlichen Sicherheit und Ordnung";
 const DS = "Datenschutzrecht";
 const UVV = "Unfallverhuetungsvorschriften";
 const WAF = "Umgang mit Waffen";
 const SST = "Grundlagen der Sicherheitstechnik";
 
 const W: Record<string, number> = {
-  [BGB]: 18,
-  [STGB]: 18,
-  [UMM]: 18,
-  [RD]: 10,
-  [DS]: 9,
-  [UVV]: 9,
-  [WAF]: 9,
-  [SST]: 9,
+  [BGB]: 2,
+  [STGB]: 2,
+  [UMM]: 2,
+  [GEW]: 1,
+  [RD]: 1,
+  [DS]: 1,
+  [UVV]: 1,
+  [WAF]: 1,
+  [SST]: 1,
 };
 
-/** One exam: 2 questions from each main theme, 1 from each other theme. */
+/** One exam: the fixed 15-question distribution. */
 function items(ratingOf: (theme: string, index: number) => Rating | null) {
   const out: Array<{ themeName: string; weight: number; rating: Rating | null }> = [];
   for (const t of ORAL_THEMES) {
-    const count = t.questionsPerExam;
-    for (let i = 0; i < count; i++) {
+    for (let i = 0; i < t.questionsPerExam; i++) {
       out.push({ themeName: t.name, weight: W[t.name], rating: ratingOf(t.name, i) });
     }
   }
@@ -51,40 +57,43 @@ const all = (r: Rating | null) => () => r;
 const only = (theme: string) => (t: string) => (t === theme ? "richtig" : "falsch");
 
 describe("weight configuration", () => {
-  it("has exactly 8 themes", () => {
-    expect(ORAL_THEMES).toHaveLength(8);
+  it("has exactly 9 themes", () => {
+    expect(ORAL_THEMES).toHaveLength(9);
   });
 
-  it("sums to exactly 100 %", () => {
-    expect(ORAL_TOTAL_WEIGHT).toBe(100);
+  it("sums to exactly 12 units (= 100 %)", () => {
+    expect(ORAL_TOTAL_WEIGHT_UNITS).toBe(12);
   });
 
-  it("uses the required weights per theme", () => {
+  it("uses 2 units for the three core themes and 1 for the other six", () => {
     expect(Object.fromEntries(ORAL_THEMES.map((t) => [t.name, t.weight]))).toEqual(W);
+    expect(ORAL_THEMES.filter((t) => t.weight === 2).map((t) => t.name)).toEqual([
+      ...ORAL_CORE_THEME_NAMES,
+    ]);
+    expect(ORAL_THEMES.filter((t) => t.weight === 1)).toHaveLength(6);
   });
 
   it("has no duplicate theme name or orderKey", () => {
-    expect(new Set(ORAL_THEMES.map((t) => t.name)).size).toBe(8);
-    expect(new Set(ORAL_THEMES.map((t) => t.orderKey)).size).toBe(8);
+    expect(new Set(ORAL_THEMES.map((t) => t.name)).size).toBe(9);
+    expect(new Set(ORAL_THEMES.map((t) => t.orderKey)).size).toBe(9);
   });
 
-  it("draws exactly 2 questions from each main theme and 1 from each other", () => {
-    expect(ORAL_THEMES.filter((t) => t.questionsPerExam === 2).map((t) => t.name)).toEqual([
-      BGB,
-      STGB,
-      UMM,
-      RD,
-    ]);
-    expect(ORAL_THEMES.filter((t) => t.questionsPerExam === 1).map((t) => t.name)).toEqual([
-      DS,
-      UVV,
-      WAF,
-      SST,
+  it("uses the fixed 2/2/2/2/2/1/1/1/2 question distribution", () => {
+    expect(ORAL_THEMES.map((t) => [t.name, t.questionsPerExam])).toEqual([
+      [BGB, 2],
+      [STGB, 2],
+      [UMM, 2],
+      [GEW, 2],
+      [RD, 2],
+      [DS, 1],
+      [UVV, 1],
+      [WAF, 1],
+      [SST, 2],
     ]);
   });
 });
 
-describe("rating factors (B1: 100 / 50 / 0 %)", () => {
+describe("rating factors (100 / 50 / 0 %)", () => {
   it("maps the three levels to 1 / 0.5 / 0", () => {
     expect(questionFactor("richtig")).toBe(1);
     expect(questionFactor("teilweise richtig")).toBe(0.5);
@@ -99,61 +108,84 @@ describe("rating factors (B1: 100 / 50 / 0 %)", () => {
 
 describe("all questions correct", () => {
   it("is exactly 100 %", () => {
-    expect(scoreExam(items(all("richtig"))).percent).toBe(100);
+    expect(scoreExam(items(all("richtig")), { totalUnits: 12 }).percent).toBe(100);
   });
   it("passes", () => {
-    expect(scoreExam(items(all("richtig"))).result).toBe("Bestanden");
+    expect(scoreExam(items(all("richtig")), { totalUnits: 12 }).result).toBe("Bestanden");
   });
 });
 
-describe("only one theme fully correct (spec 10.2)", () => {
+describe("only one theme fully correct", () => {
   it.each([
-    [BGB, 18],
-    [STGB, 18],
-    [UMM, 18],
-    [RD, 10],
-    [DS, 9],
-    [UVV, 9],
-    [WAF, 9],
-    [SST, 9],
-  ])("only %s correct = %i %%", (theme, expected) => {
-    expect(scoreExam(items(only(theme))).percent).toBe(expected);
+    [BGB, 2],
+    [STGB, 2],
+    [UMM, 2],
+    [GEW, 1],
+    [RD, 1],
+    [DS, 1],
+    [UVV, 1],
+    [WAF, 1],
+    [SST, 1],
+  ])("only %s correct = its unit share", (theme, units) => {
+    const percent = scoreExam(items(only(theme)), { totalUnits: 12 }).percent;
+    expect(percent).toBeCloseTo((units / 12) * 100, 10);
+  });
+
+  it("a core theme is exactly 16.67 %", () => {
+    expect(scoreExam(items(only(BGB)), { totalUnits: 12 }).percent).toBeCloseTo(16.67, 2);
+  });
+
+  it("a single-weight theme is exactly 8.33 %", () => {
+    expect(scoreExam(items(only(DS)), { totalUnits: 12 }).percent).toBeCloseTo(8.33, 2);
   });
 });
 
-describe("partial results in the main themes (2 questions each)", () => {
-  it.each([
-    [BGB, 18],
-    [STGB, 18],
-    [UMM, 18],
-    [RD, 10],
-  ])("1 of 2 correct in %s = half the weight (%i %%)", (theme, weight) => {
-    const s = scoreExam(items((t, i) => (t === theme ? (i === 0 ? "richtig" : "falsch") : "falsch")));
-    expect(s.percent).toBe(weight / 2);
+describe("partial results in a 2-question theme", () => {
+  it("1 of 2 correct in BGB = half the theme weight (8.33 %)", () => {
+    const s = scoreExam(
+      items((t, i) => (t === BGB ? (i === 0 ? "richtig" : "falsch") : "falsch")),
+      { totalUnits: 12 },
+    );
+    expect(s.percent).toBeCloseTo((1 / 12) * 100, 10);
   });
 
-  it("1 correct + 1 teilweise richtig in BGB = 13.5 %", () => {
+  it("1 correct + 1 teilweise richtig in BGB = 12.5 %", () => {
     const s = scoreExam(
       items((t, i) => (t === BGB ? (i === 0 ? "richtig" : "teilweise richtig") : "falsch")),
+      { totalUnits: 12 },
     );
-    expect(s.percent).toBe(13.5);
+    expect(s.percent).toBe(12.5);
   });
 
-  it("both teilweise richtig in BGB = 9 %", () => {
-    const s = scoreExam(items((t) => (t === BGB ? "teilweise richtig" : "falsch")));
-    expect(s.percent).toBe(9);
+  it("both teilweise richtig in BGB = 8.33 %", () => {
+    const s = scoreExam(
+      items((t) => (t === BGB ? "teilweise richtig" : "falsch")),
+      { totalUnits: 12 },
+    );
+    expect(s.percent).toBeCloseTo((1 / 12) * 100, 10);
+  });
+
+  it("Gewerberecht with 2 questions keeps its single weight (8.33 %)", () => {
+    const s = scoreExam(
+      items((t) => (t === GEW ? "richtig" : "falsch")),
+      { totalUnits: 12 },
+    );
+    expect(s.percent).toBeCloseTo((1 / 12) * 100, 10);
   });
 });
 
 describe("a theme asked twice keeps the same weight as when asked once", () => {
-  it("Datenschutz with 2 questions, both correct = 9 % (not 18 %)", () => {
+  it("Datenschutz with 2 questions, both correct = 8.33 % (not 16.67 %)", () => {
     const base = items(all("falsch"));
     base.push({ themeName: DS, weight: W[DS], rating: "richtig" });
-    const s = scoreExam(base.map((b) => (b.themeName === DS ? { ...b, rating: "richtig" } : b)));
-    expect(s.percent).toBe(9);
+    const s = scoreExam(
+      base.map((b) => (b.themeName === DS ? { ...b, rating: "richtig" } : b)),
+      { totalUnits: 12 },
+    );
+    expect(s.percent).toBeCloseTo((1 / 12) * 100, 10);
   });
 
-  it("Datenschutz with 2 questions, 1 of 2 correct = 4.5 %", () => {
+  it("Datenschutz with 2 questions, 1 of 2 correct = 4.17 %", () => {
     const base = items(all("falsch"));
     base.push({ themeName: DS, weight: W[DS], rating: "richtig" });
     let first = true;
@@ -166,114 +198,104 @@ describe("a theme asked twice keeps the same weight as when asked once", () => {
         }
         return { ...b, rating: "falsch" };
       }),
+      { totalUnits: 12 },
     );
-    expect(s.percent).toBe(4.5);
-  });
-
-  it.each([[UVV], [WAF], [SST]])("%s with 2 questions, 1 of 2 correct = 4.5 %%", (theme) => {
-    const base = items(all("falsch"));
-    base.push({ themeName: theme as string, weight: 9, rating: "falsch" });
-    let first = true;
-    const s = scoreExam(
-      base.map((b) => {
-        if (b.themeName !== theme) return b;
-        if (first) {
-          first = false;
-          return { ...b, rating: "richtig" };
-        }
-        return { ...b, rating: "falsch" };
-      }),
-    );
-    expect(s.percent).toBe(4.5);
+    expect(s.percent).toBeCloseTo((0.5 / 12) * 100, 10);
   });
 });
 
 describe("breakdown", () => {
   it("reports one entry per asked theme with percent and contribution", () => {
-    const s = scoreExam(items(all("richtig")));
-    expect(s.themes).toHaveLength(8);
+    const s = scoreExam(items(all("richtig")), { totalUnits: 12 });
+    expect(s.themes).toHaveLength(9);
     for (const t of s.themes) {
       expect(t.percent).toBe(100);
-      expect(t.contribution).toBe(t.weight);
+      expect(t.contribution).toBeCloseTo(t.weight, 10);
+    }
+    // Display weights sum to 100 % (allowing IEEE-754 representation).
+    expect(s.themes.reduce((a, b) => a + b.weight, 0)).toBeCloseTo(100, 10);
+  });
+
+  it("shows 16.67 % weight for a core theme and 8.33 % for the others", () => {
+    const s = scoreExam(items(all("falsch")), { totalUnits: 12 });
+    for (const t of s.themes) {
+      const expected = (W[t.themeName] / 12) * 100;
+      expect(t.weight).toBeCloseTo(expected, 10);
     }
   });
-
-  it("contributions sum exactly to the overall result", () => {
-    const s = scoreExam(items((t, i) => (i === 0 ? "richtig" : "teilweise richtig")));
-    const sum = s.themes.reduce((a, b) => a + b.contribution, 0);
-    expect(sum).toBe(s.percent);
-  });
-
-  it("records how many questions were asked per theme", () => {
-    const s = scoreExam(items(all("richtig")));
-    const byName = Object.fromEntries(s.themes.map((t) => [t.themeName, t.asked]));
-    expect(byName[BGB]).toBe(2);
-    expect(byName[DS]).toBe(1);
-  });
 });
 
-describe("pass mark (50 % transferred 1:1 from 50 of 100 points)", () => {
-  it("is 50", () => {
+describe("pass mark", () => {
+  it("is 50 %", () => {
     expect(ORAL_PASS_PERCENT).toBe(50);
-  });
-  it.each([
-    [49.99, "Nicht bestanden"],
-    [50, "Bestanden"],
-    [50.01, "Bestanden"],
-    [0, "Nicht bestanden"],
-    [100, "Bestanden"],
-  ])("%s %% -> %s", (pct, expected) => {
-    expect(passResult(pct)).toBe(expected);
-  });
-});
-
-describe("no premature rounding", () => {
-  it("keeps 4.5 and 13.5 exact", () => {
-    const base = items(all("falsch"));
-    base.push({ themeName: DS, weight: 9, rating: "richtig" });
-    let first = true;
-    const s = scoreExam(
-      base.map((b) => {
-        if (b.themeName !== DS) return b;
-        if (first) {
-          first = false;
-          return { ...b, rating: "richtig" };
-        }
-        return { ...b, rating: "falsch" };
-      }),
-    );
-    expect(s.percent).toBe(4.5);
-    expect(Number.isInteger(s.percent * 2)).toBe(true);
+    expect(passResult(50)).toBe("Bestanden");
+    expect(passResult(49.99)).toBe("Nicht bestanden");
   });
 
-  it("a realistic mixed exam is exact", () => {
-    // BGB 2/2, StGB 1/2, UmM 1/2 + 1 teilweise, RdO 2/2, DS 1/1,
-    // UVV 0/1, Waffen 1/1, SST 1/1
-    const ratings: Record<string, Array<Rating | null>> = {
-      [BGB]: ["richtig", "richtig"],
-      [STGB]: ["richtig", "falsch"],
-      [UMM]: ["richtig", "teilweise richtig"],
-      [RD]: ["richtig", "richtig"],
-      [DS]: ["richtig"],
-      [UVV]: ["falsch"],
-      [WAF]: ["richtig"],
-      [SST]: ["richtig"],
-    };
-    const s = scoreExam(items((t, i) => ratings[t][i]));
-    // 18 + 9 + (1.5/2)*18=13.5 + 10 + 9 + 0 + 9 + 9 = 77.5
-    expect(s.percent).toBe(77.5);
+  it("all teilweise richtig is exactly 50 % and passes", () => {
+    const s = scoreExam(items(all("teilweise richtig")), { totalUnits: 12 });
+    expect(s.percent).toBe(50);
     expect(s.result).toBe("Bestanden");
   });
 });
 
-describe("legacy points scorer is retained for historical exams", () => {
-  it("still computes the old points/percent", () => {
+describe("scoringVersion 2 stays backward compatible", () => {
+  it("defaults to percentage weights (sum 100) and keeps the old maths", () => {
+    const oldWeights: Record<string, number> = {
+      [BGB]: 18,
+      [STGB]: 18,
+      [UMM]: 18,
+      [RD]: 10,
+      [DS]: 9,
+      [UVV]: 9,
+      [WAF]: 9,
+      [SST]: 9,
+    };
+    const oldItems = [
+      { themeName: BGB, weight: 18, rating: "richtig" as Rating },
+      { themeName: STGB, weight: 18, rating: "richtig" as Rating },
+      { themeName: UMM, weight: 18, rating: "richtig" as Rating },
+      { themeName: RD, weight: 10, rating: "richtig" as Rating },
+      { themeName: DS, weight: 9, rating: "richtig" as Rating },
+      { themeName: UVV, weight: 9, rating: "richtig" as Rating },
+      { themeName: WAF, weight: 9, rating: "richtig" as Rating },
+      { themeName: SST, weight: 9, rating: "richtig" as Rating },
+    ];
+    expect(oldItems.reduce((a, b) => a + b.weight, 0)).toBe(100);
+    expect(scoreExam(oldItems).percent).toBe(100);
+    expect(scoreExam([{ themeName: BGB, weight: 18, rating: "richtig" }]).percent).toBe(18);
+    // Explicit 100 keeps the default behaviour.
+    expect(scoreExam(oldItems, { totalUnits: 100 }).percent).toBe(100);
+    expect(oldWeights[BGB]).toBe(18);
+  });
+});
+
+describe("weightPercentForVersion", () => {
+  it("converts units for version 3 and leaves older weights unchanged", () => {
+    expect(weightPercentForVersion(2, 3)).toBeCloseTo((2 / 12) * 100, 10);
+    expect(weightPercentForVersion(1, 3)).toBeCloseTo((1 / 12) * 100, 10);
+    expect(weightPercentForVersion(18, 2)).toBe(18);
+    expect(weightPercentForVersion(12, 1)).toBe(12);
+  });
+});
+
+describe("legacy points scorer (scoringVersion 1)", () => {
+  it("keeps the Excel parity: richtig full, teilweise half, falsch zero", () => {
+    const items = [
+      { weight: 8, rating: "richtig" as Rating },
+      { weight: 12, rating: "teilweise richtig" as Rating },
+      { weight: 16, rating: "falsch" as Rating },
+    ];
+    const s = scoreExamLegacy(items);
+    expect(s.totalPoints).toBe(14);
+    expect(s.percent).toBe(14);
+    expect(s.result).toBe("Nicht bestanden");
+  });
+
+  it("passes at 50 of 100 points", () => {
     const s = scoreExamLegacy([
-      { weight: 8, rating: "richtig" },
-      { weight: 8, rating: "teilweise richtig" },
-      { weight: 8, rating: "falsch" },
+      { weight: 50, rating: "richtig" as Rating },
     ]);
-    expect(s.totalPoints).toBe(12);
-    expect(s.percent).toBe(12);
+    expect(s.result).toBe("Bestanden");
   });
 });

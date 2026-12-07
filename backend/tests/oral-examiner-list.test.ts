@@ -201,7 +201,7 @@ describe("examiner on completed exams", () => {
     expect(detail.status).toBe(200);
     const body = await readJson<{ examiner: string | null; items: unknown[] }>(detail);
     expect(body.examiner).toBe("Chris B.");
-    expect(body.items).toHaveLength(13);
+    expect(body.items).toHaveLength(15);
 
     const pdf = await asExaminer(`/api/oral/exams/${examId}/pdf`);
     expect(pdf.status).toBe(200);

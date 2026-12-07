@@ -19,8 +19,6 @@ import { mulberry32 } from "../src/oral/randomize";
 import {
   ORAL_QUESTIONS_PER_EXAM,
   ORAL_THEMES,
-  ORAL_MAIN_THEME_NAMES,
-  ORAL_OTHER_THEME_NAMES,
 } from "../src/oral/themes";
 import { textWidth, PDF_METRICS } from "../src/oral/pdf-writer";
 import { formatOverallPercent } from "../src/oral/format";
@@ -28,6 +26,11 @@ import { createApp } from "../src/api/app";
 import { bootstrapAdmin } from "../src/auth/service";
 
 const TEST_TOKEN = "pdf-delete-token-do-not-use-in-prod-0123456789ab";
+
+/** `Response.json()` is typed `unknown` in this project; tests assert on it. */
+async function readJson<T = any>(res: Response): Promise<T> {
+  return (await res.json()) as T;
+}
 const ADMIN_PW = "pdf-admin-passwort-123";
 const EXAMINER_PW = "pdf-pruefer-passwort-456";
 
@@ -359,7 +362,7 @@ describe("PDF content matches the stored results", () => {
     const res = await app.request(`/api/oral/exams/${examId}/pdf`, { headers: adminToken() });
     const text = extractPdfText(Buffer.from(await res.arrayBuffer()));
 
-    // Every one of the 13 questions appears with its FULL original wording and
+    // Every one of the 15 questions appears with its FULL original wording and
     // its FULL Musterlösung — a bare Frage-ID is not enough.
     const flat = normalizeWs(text);
     for (const item of items) {
@@ -384,9 +387,9 @@ describe("PDF content matches the stored results", () => {
   });
 
   it("renders a PASS result and a FAIL result differently", async () => {
-    const passId = await createRatedExam("Bestanden Prüfling", Array(13).fill("richtig"), 55);
+    const passId = await createRatedExam("Bestanden Prüfling", Array(15).fill("richtig"), 55);
     await completeExam(client, passId);
-    const failId = await createRatedExam("Nicht bestanden Prüfling", Array(13).fill("falsch"), 56);
+    const failId = await createRatedExam("Nicht bestanden Prüfling", Array(15).fill("falsch"), 56);
     await completeExam(client, failId);
 
     const passText = extractPdfText(
@@ -452,7 +455,7 @@ describe("PDF content matches the stored results", () => {
   });
 
   it("includes examiner notes when present", async () => {
-    const examId = await createRatedExam("Notiz Prüfling", Array(13).fill("richtig"), 66);
+    const examId = await createRatedExam("Notiz Prüfling", Array(15).fill("richtig"), 66);
     const items = await client.oralExamQuestion.findMany({
       where: { examId },
       orderBy: { orderKey: "asc" },
@@ -465,8 +468,8 @@ describe("PDF content matches the stored results", () => {
     expect(text).toContain("Sehr sichere Antwort");
   });
 
-  it("paginates a 13-question report and numbers the pages", async () => {
-    const examId = await createRatedExam("Seiten Prüfling", Array(13).fill("richtig"), 77);
+  it("paginates a 15-question report and numbers the pages", async () => {
+    const examId = await createRatedExam("Seiten Prüfling", Array(15).fill("richtig"), 77);
     await completeExam(client, examId);
     const res = await app.request(`/api/oral/exams/${examId}/pdf`, { headers: adminToken() });
     const text = extractPdfText(Buffer.from(await res.arrayBuffer()));
@@ -486,9 +489,9 @@ describe("PDF result box layout", () => {
   let failPdf: Buffer;
 
   beforeAll(async () => {
-    passId = await createRatedExam("Layout Bestanden", Array(13).fill("richtig"), 91);
+    passId = await createRatedExam("Layout Bestanden", Array(15).fill("richtig"), 91);
     await completeExam(client, passId);
-    failId = await createRatedExam("Layout Durchgefallen", Array(13).fill("falsch"), 92);
+    failId = await createRatedExam("Layout Durchgefallen", Array(15).fill("falsch"), 92);
     await completeExam(client, failId);
     passPdf = Buffer.from(
       await (await app.request(`/api/oral/exams/${passId}/pdf`, { headers: adminToken() })).arrayBuffer(),
@@ -669,9 +672,9 @@ describe("PDF access control", () => {
     const user = await client.user.findUnique({ where: { username: "pdfpruefer" } });
 
     // One exam attributed to that examiner, one created by somebody else.
-    ownId = await createRatedExam("Eigene PDF-Prüfung", Array(13).fill("richtig"), 88, user!.id);
+    ownId = await createRatedExam("Eigene PDF-Prüfung", Array(15).fill("richtig"), 88, user!.id);
     await completeExam(client, ownId);
-    foreignId = await createRatedExam("Fremde PDF-Prüfung", Array(13).fill("richtig"), 89);
+    foreignId = await createRatedExam("Fremde PDF-Prüfung", Array(15).fill("richtig"), 89);
     await completeExam(client, foreignId);
 
     const login = await app.request("/api/auth/login", {
@@ -722,19 +725,19 @@ describe("PDF access control", () => {
 
 describe("exam deletion", () => {
   it("requires explicit confirmation (400 without it)", async () => {
-    const examId = await createRatedExam("Ohne Bestätigung", Array(13).fill("richtig"), 101);
+    const examId = await createRatedExam("Ohne Bestätigung", Array(15).fill("richtig"), 101);
     const res = await app.request(`/api/oral/exams/${examId}`, {
       method: "DELETE",
       headers: adminToken(),
     });
     expect(res.status).toBe(400);
-    expect((await res.json()).error).toMatch(/confirmation/i);
+    expect((await readJson<{ error: string }>(res)).error).toMatch(/confirmation/i);
     // Nothing was deleted.
     expect(await client.oralExam.findUnique({ where: { id: examId } })).toBeTruthy();
   });
 
   it("an aborted confirmation leaves the exam completely untouched", async () => {
-    const examId = await createRatedExam("Abgebrochen", Array(13).fill("richtig"), 102);
+    const examId = await createRatedExam("Abgebrochen", Array(15).fill("richtig"), 102);
     await completeExam(client, examId);
     const before = await client.oralExam.findUnique({
       where: { id: examId },
@@ -753,7 +756,7 @@ describe("exam deletion", () => {
   });
 
   it("deletes the exam and its dependent question entries", async () => {
-    const examId = await createRatedExam("Zu löschen", Array(13).fill("richtig"), 103);
+    const examId = await createRatedExam("Zu löschen", Array(15).fill("richtig"), 103);
     await completeExam(client, examId);
     expect(await client.oralExamQuestion.count({ where: { examId } })).toBe(ORAL_QUESTIONS_PER_EXAM);
 
@@ -762,7 +765,7 @@ describe("exam deletion", () => {
       headers: adminToken(),
     });
     expect(res.status).toBe(200);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.deletedItems).toBe(ORAL_QUESTIONS_PER_EXAM);
 
     expect(await client.oralExam.findUnique({ where: { id: examId } })).toBeNull();
@@ -777,7 +780,7 @@ describe("exam deletion", () => {
     });
     const examIdsBefore = (await client.oralExam.findMany({ select: { id: true } })).map((e) => e.id);
 
-    const examId = await createRatedExam("Pool-Integrität", Array(13).fill("richtig"), 104);
+    const examId = await createRatedExam("Pool-Integrität", Array(15).fill("richtig"), 104);
     await app.request(`/api/oral/exams/${examId}?confirm=true`, {
       method: "DELETE",
       headers: adminToken(),
@@ -825,7 +828,7 @@ describe("exam deletion", () => {
       headers: adminToken(),
     });
     expect(res.status).toBe(200);
-    expect((await res.json()).deletedCandidates).toEqual([exam!.candidateId]);
+    expect((await readJson<{ deletedCandidates: string[] }>(res)).deletedCandidates).toEqual([exam!.candidateId]);
     expect(await client.oralCandidate.findUnique({ where: { id: exam!.candidateId } })).toBeNull();
   });
 
@@ -840,7 +843,7 @@ describe("exam deletion", () => {
   });
 
   it("is idempotent-safe: a second delete of the same exam is 404", async () => {
-    const examId = await createRatedExam("Doppelt löschen", Array(13).fill("richtig"), 108);
+    const examId = await createRatedExam("Doppelt löschen", Array(15).fill("richtig"), 108);
     expect(
       (
         await app.request(`/api/oral/exams/${examId}?confirm=true`, {
@@ -860,7 +863,7 @@ describe("exam deletion", () => {
   });
 
   it("accepts the confirmation via header as well", async () => {
-    const examId = await createRatedExam("Header-Bestätigung", Array(13).fill("richtig"), 109);
+    const examId = await createRatedExam("Header-Bestätigung", Array(15).fill("richtig"), 109);
     const res = await app.request(`/api/oral/exams/${examId}`, {
       method: "DELETE",
       headers: { ...adminToken(), "x-confirm-delete": "true" },
@@ -869,7 +872,7 @@ describe("exam deletion", () => {
   });
 
   it("refuses anonymous deletion", async () => {
-    const examId = await createRatedExam("Geschützt", Array(13).fill("richtig"), 110);
+    const examId = await createRatedExam("Geschützt", Array(15).fill("richtig"), 110);
     expect(
       (await app.request(`/api/oral/exams/${examId}?confirm=true`, { method: "DELETE" })).status,
     ).toBe(401);
@@ -877,7 +880,7 @@ describe("exam deletion", () => {
   });
 
   it("allows an examiner to delete (shared examiner area)", async () => {
-    const examId = await createRatedExam("Prüfer löscht", Array(13).fill("richtig"), 111);
+    const examId = await createRatedExam("Prüfer löscht", Array(15).fill("richtig"), 111);
     const login = await app.request("/api/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -897,49 +900,47 @@ describe("exam deletion", () => {
   });
 
   it("the remaining list no longer contains the deleted exam", async () => {
-    const examId = await createRatedExam("Listen-Test", Array(13).fill("richtig"), 111);
+    const examId = await createRatedExam("Listen-Test", Array(15).fill("richtig"), 111);
     await app.request(`/api/oral/exams/${examId}?confirm=true`, {
       method: "DELETE",
       headers: adminToken(),
     });
     const res = await app.request("/api/oral/exams?limit=200", { headers: adminToken() });
-    const ids = (await res.json()).data.map((e: { id: string }) => e.id);
+    const ids = (await readJson<{ data: Array<{ id: string }> }>(res)).data.map((e) => e.id);
     expect(ids).not.toContain(examId);
   });
 });
 
-describe("13-question / 8-theme logic is untouched by the new features", () => {
-  it("a fresh exam still has 13 questions across 8 themes", async () => {
+describe("15-question / 9-theme logic is untouched by the new features", () => {
+  it("a fresh exam still has 15 questions across 9 themes", async () => {
     const { examId } = await createExam(client, { candidateName: "Logik-Check" }, mulberry32(1201));
     const items = await client.oralExamQuestion.findMany({
       where: { examId },
       orderBy: { orderKey: "asc" },
     });
     expect(items.length).toBe(ORAL_QUESTIONS_PER_EXAM);
-    expect(items.length).toBe(13);
-    expect(items.map((i) => i.orderKey)).toEqual(Array.from({ length: 13 }, (_, i) => i + 1));
-    // The first 12 slots are the fixed part: 4 main themes x2, 4 others x1.
-    expect(new Set(items.map((i) => i.themeName)).size).toBe(8);
-    for (const name of ORAL_MAIN_THEME_NAMES) {
-      expect(items.filter((i) => i.themeName === name)).toHaveLength(2);
-    }
-    for (const name of ORAL_OTHER_THEME_NAMES) {
-      expect(items.filter((i) => i.themeName === name).length).toBeGreaterThanOrEqual(1);
+    expect(items.length).toBe(15);
+    expect(items.map((i) => i.orderKey)).toEqual(Array.from({ length: 15 }, (_, i) => i + 1));
+    expect(new Set(items.map((i) => i.themeName)).size).toBe(9);
+    for (const theme of ORAL_THEMES) {
+      expect(items.filter((i) => i.themeName === theme.name)).toHaveLength(
+        theme.questionsPerExam,
+      );
     }
     const perTheme = new Map<string, number>();
     for (const i of items) perTheme.set(i.themeName, (perTheme.get(i.themeName) ?? 0) + 1);
     expect(Math.max(...perTheme.values())).toBeLessThanOrEqual(2);
-    expect(new Set(items.map((i) => i.questionId)).size).toBe(13);
+    expect(new Set(items.map((i) => i.questionId)).size).toBe(15);
   });
 
   it("scoring is unchanged: all richtig → 100/Bestanden, all teilweise → 50", async () => {
-    const full = await createRatedExam("Voll", Array(13).fill("richtig"), 1202);
+    const full = await createRatedExam("Voll", Array(15).fill("richtig"), 1202);
     await completeExam(client, full);
     const fullExam = await client.oralExam.findUnique({ where: { id: full } });
     expect(fullExam!.percent).toBe(100);
     expect(fullExam!.result).toBe("Bestanden");
 
-    const half = await createRatedExam("Halb", Array(13).fill("teilweise richtig"), 1203);
+    const half = await createRatedExam("Halb", Array(15).fill("teilweise richtig"), 1203);
     await completeExam(client, half);
     const halfExam = await client.oralExam.findUnique({ where: { id: half } });
     expect(halfExam!.percent).toBe(50);
@@ -948,7 +949,7 @@ describe("13-question / 8-theme logic is untouched by the new features", () => {
 
   it("deleting one exam does not alter another exam's stored ratings", async () => {
     const keepId = await createRatedExam("Bleibt", ["richtig", "falsch", "richtig"], 1204);
-    const dropId = await createRatedExam("Verschwindet", Array(13).fill("richtig"), 1205);
+    const dropId = await createRatedExam("Verschwindet", Array(15).fill("richtig"), 1205);
     const keepBefore = await client.oralExam.findUnique({
       where: { id: keepId },
       include: { items: { orderBy: { orderKey: "asc" } } },

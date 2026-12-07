@@ -1,5 +1,6 @@
 // Production repair: migrate an old Phase-10 database (9 themes, 377 questions)
-// to the current 8-theme/604-question model without losing history.
+// to the current 9-theme/604-question model without losing history. The old
+// Gewerberecht and RdOesO themes stay separate; the Phase 11 merge is undone.
 //
 // The test builds the old shape explicitly instead of relying on an old seed
 // file: 9 old themes with orderKeys 1..9, 377 questions from the current seed
@@ -15,7 +16,13 @@ import fs from "node:fs";
 import { execSync } from "node:child_process";
 import { setPrismaClient, disconnectPrisma } from "../src/db/prisma";
 import { ensureOralPoolSeeded, seedOralPool } from "../src/oral/seed";
-import { ORAL_THEMES } from "../src/oral/themes";
+import { migrateOralThemes } from "../src/oral/migrate-themes";
+import {
+  ORAL_THEMES,
+  ORAL_MERGED_THEME_NAME,
+  ORAL_GEWERBE_THEME_NAME,
+  ORAL_RDOESO_THEME_NAME,
+} from "../src/oral/themes";
 import { createApp } from "../src/api/app";
 import { makeRequester } from "./helpers/request";
 import seedRaw from "../prisma/seed/oral-questions.json";
@@ -233,7 +240,7 @@ afterAll(async () => {
 });
 
 describe("Phase-10 database repair", () => {
-  it("migrates 9 themes to 8, merges Gewerberecht, adds 227 questions, and preserves history", async () => {
+  it("migrates to 9 themes, keeps Gewerberecht/RdOesO separate, adds 227 questions, and preserves history", async () => {
     const setup = await createOldDatabase(client);
     const beforeLegacy = await client.oralExam.findUniqueOrThrow({
       where: { id: setup.legacyExamId },
@@ -251,11 +258,11 @@ describe("Phase-10 database repair", () => {
     const result = await ensureOralPoolSeeded(client);
     expect(result.seeded).toBe(true);
     expect(result.repaired).toBe(true);
-    expect(result.themes).toBe(8);
+    expect(result.themes).toBe(9);
     expect(result.questions).toBe(SEED_COUNT);
 
     const themes = await client.oralTheme.findMany({ orderBy: { orderKey: "asc" } });
-    expect(themes).toHaveLength(8);
+    expect(themes).toHaveLength(9);
     expect(themes.map((t) => t.name)).toEqual(ORAL_THEMES.map((t) => t.name));
     expect(themes.map((t) => t.orderKey)).toEqual(ORAL_THEMES.map((t) => t.orderKey));
     expect(themes.map((t) => t.weight)).toEqual(ORAL_THEMES.map((t) => t.weight));
@@ -263,14 +270,22 @@ describe("Phase-10 database repair", () => {
       ORAL_THEMES.map((t) => t.questionsPerExam),
     );
 
-    const merged = themes.find((t) => t.name.startsWith("Recht der oeffentlichen"))!;
-    const mergedIds = await client.oralQuestion.findMany({
-      where: { themeId: merged.id },
+    const gewerbe = themes.find((t) => t.name === "Gewerberecht")!;
+    const rdoesO = themes.find(
+      (t) => t.name === "Recht der oeffentlichen Sicherheit und Ordnung",
+    )!;
+    const gewIds = await client.oralQuestion.findMany({
+      where: { themeId: gewerbe.id },
       select: { excelId: true },
     });
-    const prefixes = new Set(mergedIds.map((q) => q.excelId.split("-")[0]));
-    expect(prefixes.has("Gewerberecht")).toBe(true);
-    expect(prefixes.has("RdOesO")).toBe(true);
+    const rdIds = await client.oralQuestion.findMany({
+      where: { themeId: rdoesO.id },
+      select: { excelId: true },
+    });
+    expect(gewIds.length).toBe(38);
+    expect(gewIds.every((q) => q.excelId.startsWith("Gewerberecht-"))).toBe(true);
+    expect(rdIds.every((q) => !q.excelId.startsWith("Gewerberecht-"))).toBe(true);
+    expect(rdIds.some((q) => q.excelId.startsWith("RdOesO-"))).toBe(true);
 
     // 604 seed rows + the manual row. The archived seed row is still a row.
     expect(await client.oralQuestion.count()).toBe(SEED_COUNT + 1);
@@ -365,6 +380,159 @@ describe("Phase-10 database repair", () => {
   });
 });
 
+describe("Phase-11 merged database repair (8 themes -> 9 themes)", () => {
+  it("splits Gewerberecht questions out of the merged theme row and keeps history", async () => {
+    const p11Path = path.join(os.tmpdir(), `ihk-oral-phase11-${Date.now()}.db`);
+    if (fs.existsSync(p11Path)) fs.unlinkSync(p11Path);
+    const env = { ...process.env, DATABASE_URL: `file:${p11Path}` };
+    execSync("npx prisma db push --skip-generate --force-reset --accept-data-loss", {
+      cwd: path.resolve(__dirname, ".."),
+      stdio: "ignore",
+      env,
+    });
+    const db = new PrismaClient({ datasources: { db: { url: `file:${p11Path}` } } });
+    try {
+      // Phase 11 shape: 8 themes, Gewerberecht merged into RdOesO.
+      const defs = [
+        { orderKey: 1, name: "Buergerliches Gesetzbuch / Jedermannsrechte", weight: 18 },
+        { orderKey: 2, name: "Straf- und Verfahrensrecht", weight: 18 },
+        { orderKey: 3, name: "Umgang mit Menschen / Deeskalation", weight: 18 },
+        { orderKey: 4, name: ORAL_MERGED_THEME_NAME, weight: 10 },
+        { orderKey: 5, name: "Datenschutzrecht", weight: 9 },
+        { orderKey: 6, name: "Unfallverhuetungsvorschriften", weight: 9 },
+        { orderKey: 7, name: "Umgang mit Waffen", weight: 9 },
+        { orderKey: 8, name: "Grundlagen der Sicherheitstechnik", weight: 9 },
+      ];
+      const themes = new Map<string, string>();
+      for (const def of defs) {
+        const row = await db.oralTheme.create({ data: { ...def, questionsPerExam: 2 } });
+        themes.set(def.name, row.id);
+      }
+      const mergedId = themes.get(ORAL_MERGED_THEME_NAME)!;
+
+      const q = async (excelId: string, themeId: string) =>
+        db.oralQuestion.create({
+          data: {
+            excelId,
+            themeId,
+            question: `Frage ${excelId}?`,
+            answer: `Antwort ${excelId}.`,
+          },
+        });
+      const gewQuestions = await Promise.all([
+        q("Gewerberecht-01", mergedId),
+        q("Gewerberecht-02", mergedId),
+        q("Gewerberecht-03", mergedId),
+      ]);
+      const rdQuestions = await Promise.all([
+        q("RdOesO-01", mergedId),
+        q("RdOesO-02", mergedId),
+        q("RdOesO-03", mergedId),
+      ]);
+      const manual = await q("MAN-PHASE11-TEST", mergedId);
+      await q("BGB-01", themes.get("Buergerliches Gesetzbuch / Jedermannsrechte")!);
+
+      const candidate = await db.oralCandidate.create({ data: { name: "Phase11 Prüfling" } });
+      const exam = await db.oralExam.create({
+        data: {
+          candidateId: candidate.id,
+          status: "completed",
+          completedAt: new Date("2026-03-01T00:00:00.000Z"),
+          scoringVersion: 2,
+          maxPoints: 100,
+          percent: 10,
+          result: "Nicht bestanden",
+          items: {
+            create: [
+              {
+                questionId: gewQuestions[0].id,
+                orderKey: 1,
+                themeName: ORAL_MERGED_THEME_NAME,
+                weight: 10,
+                rating: "richtig",
+                points: 0,
+                note: "Gewerbe",
+                candidateAnswer: "Antwort",
+                questionText: gewQuestions[0].question,
+                answerText: gewQuestions[0].answer,
+              },
+              {
+                questionId: rdQuestions[0].id,
+                orderKey: 2,
+                themeName: ORAL_MERGED_THEME_NAME,
+                weight: 10,
+                rating: "richtig",
+                points: 0,
+                note: "RdOesO",
+                candidateAnswer: "Antwort",
+                questionText: rdQuestions[0].question,
+                answerText: rdQuestions[0].answer,
+              },
+            ],
+          },
+        },
+        include: { items: { orderBy: { orderKey: "asc" } } },
+      });
+      const beforeItems = exam.items;
+      const beforeQuestionCount = await db.oralQuestion.count();
+
+      const result = await migrateOralThemes(db);
+      expect(result.changed).toBe(true);
+      expect(result.themes).toBe(9);
+
+      const after = await db.oralTheme.findMany({ orderBy: { orderKey: "asc" } });
+      expect(after).toHaveLength(9);
+      expect(after.map((t) => t.name)).toEqual(ORAL_THEMES.map((t) => t.name));
+      expect(after.map((t) => t.orderKey)).toEqual(ORAL_THEMES.map((t) => t.orderKey));
+      expect(after.map((t) => t.weight)).toEqual(ORAL_THEMES.map((t) => t.weight));
+      expect(after.map((t) => t.questionsPerExam)).toEqual(
+        ORAL_THEMES.map((t) => t.questionsPerExam),
+      );
+      expect(after.find((t) => t.name === ORAL_MERGED_THEME_NAME)).toBeUndefined();
+
+      const gewTheme = after.find((t) => t.name === ORAL_GEWERBE_THEME_NAME)!;
+      const rdTheme = after.find((t) => t.name === ORAL_RDOESO_THEME_NAME)!;
+      const gewIds = await db.oralQuestion.findMany({
+        where: { themeId: gewTheme.id },
+        select: { id: true, excelId: true },
+      });
+      expect(gewIds.map((x) => x.excelId).sort()).toEqual([
+        "Gewerberecht-01",
+        "Gewerberecht-02",
+        "Gewerberecht-03",
+      ]);
+      const rdIds = await db.oralQuestion.findMany({
+        where: { themeId: rdTheme.id },
+        select: { id: true, excelId: true },
+      });
+      expect(rdIds.map((x) => x.excelId).sort()).toEqual([
+        "MAN-PHASE11-TEST",
+        "RdOesO-01",
+        "RdOesO-02",
+        "RdOesO-03",
+      ]);
+      expect(await db.oralQuestion.count()).toBe(beforeQuestionCount);
+
+      const afterExam = await db.oralExam.findUniqueOrThrow({
+        where: { id: exam.id },
+        include: { items: { orderBy: { orderKey: "asc" } } },
+      });
+      expect(afterExam.scoringVersion).toBe(2);
+      expect(afterExam.percent).toBe(10);
+      expect(afterExam.result).toBe("Nicht bestanden");
+      expect(afterExam.items).toEqual(beforeItems);
+
+      const again = await migrateOralThemes(db);
+      expect(again.changed).toBe(false);
+      expect(await db.oralTheme.count()).toBe(9);
+      expect(await db.oralQuestion.count()).toBe(beforeQuestionCount);
+    } finally {
+      await db.$disconnect();
+      if (fs.existsSync(p11Path)) fs.unlinkSync(p11Path);
+    }
+  }, 180_000);
+});
+
 describe("seedOralPool direct call (admin seed route / CLI)", () => {
   it("repairs a 9-theme database before upserting", async () => {
     const dbPath2 = path.join(os.tmpdir(), `ihk-oral-direct-seed-${Date.now()}.db`);
@@ -380,7 +548,7 @@ describe("seedOralPool direct call (admin seed route / CLI)", () => {
       await createOldDatabase(db);
       await seedOralPool(db);
       const themes = await db.oralTheme.findMany({ orderBy: { orderKey: "asc" } });
-      expect(themes).toHaveLength(8);
+      expect(themes).toHaveLength(9);
       expect(themes.map((t) => t.name)).toEqual(ORAL_THEMES.map((t) => t.name));
       expect(await db.oralQuestion.count()).toBe(SEED_COUNT + 1);
     } finally {

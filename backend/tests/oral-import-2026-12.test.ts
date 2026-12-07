@@ -41,7 +41,9 @@ const rows = seedRaw as SeedRow[];
 const classification = classificationRaw as ClassificationRow[];
 const ORIGINAL_COUNT = 431;
 const IMPORTED_COUNT = 173;
-const BASELINE_HASH = "8e5cb71d21dbe3d4ec3a3d492e344ed142eed1fa9e634c48560609834e446f39";
+// Phase 19 re-assigned the Gewerberecht/RdOesO rows to two themes, so the
+// baseline pins every OTHER field (id, nr, source, question, answer, checked).
+const BASELINE_HASH = "5f7c65ab78b5eb3e2be077d4717323e288e743ca6eef0b8aef7abfe9a48f9856";
 const SOURCE_FILE = "Extrahierte_Pruefungsfragen.xlsx";
 
 const normalize = (value: string) =>
@@ -61,7 +63,8 @@ const EXPECTED_THEME_COUNTS: Record<string, number> = {
   "Buergerliches Gesetzbuch / Jedermannsrechte": 9,
   "Straf- und Verfahrensrecht": 16,
   "Umgang mit Menschen / Deeskalation": 27,
-  "Recht der oeffentlichen Sicherheit und Ordnung einschliesslich Gewerberecht": 23,
+  Gewerberecht: 12,
+  "Recht der oeffentlichen Sicherheit und Ordnung": 11,
   Datenschutzrecht: 11,
   Unfallverhuetungsvorschriften: 31,
   "Umgang mit Waffen": 14,
@@ -105,9 +108,10 @@ describe("Excel import 2026-12 — classification coverage", () => {
 });
 
 describe("Excel import 2026-12 — append-only seed integrity", () => {
-  it("keeps the pre-existing 431 rows byte-for-byte unchanged", () => {
+  it("keeps the pre-existing 431 rows' text byte-for-byte unchanged", () => {
     expect(rows).toHaveLength(ORIGINAL_COUNT + IMPORTED_COUNT);
-    const hash = createHash("sha256").update(JSON.stringify(original)).digest("hex");
+    const stripped = original.map(({ thema: _thema, ...rest }) => rest);
+    const hash = createHash("sha256").update(JSON.stringify(stripped)).digest("hex");
     expect(hash).toBe(BASELINE_HASH);
   });
 
@@ -150,9 +154,9 @@ describe("Excel import 2026-12 — append-only seed integrity", () => {
     expect(counts).toEqual(EXPECTED_THEME_COUNTS);
   });
 
-  it("keeps the existing theme names and the 8-theme model", () => {
+  it("keeps the existing theme names and the 9-theme model", () => {
     const themes = new Set(rows.map((r) => r.thema));
-    expect(themes.size).toBe(8);
+    expect(themes.size).toBe(9);
     expect([...themes].sort()).toEqual(Object.keys(EXPECTED_THEME_COUNTS).sort());
   });
 });

@@ -14,7 +14,7 @@ import { setPrismaClient, disconnectPrisma } from "../src/db/prisma";
 import { seedOralPool, ensureOralPoolSeeded, isSeedQuestion } from "../src/oral/seed";
 import { createExam, completeExam, rateQuestion } from "../src/oral/service";
 import { defaultExaminerName, ADMIN_DEFAULT_EXAMINER_NAME, FALLBACK_EXAMINER_NAME } from "../src/oral/examiner-name";
-import { ORAL_MAIN_THEME_NAMES } from "../src/oral/themes";
+import { ORAL_CORE_THEME_NAMES } from "../src/oral/themes";
 import { createApp } from "../src/api/app";
 import { makeRequester } from "./helpers/request";
 import { hashPassword } from "../src/auth/passwords";
@@ -317,7 +317,7 @@ describe("DELETE /api/oral/pool/:id", () => {
   });
 
   it("never draws an archived question into a new exam", async () => {
-    const themeName = ORAL_MAIN_THEME_NAMES[0];
+    const themeName = ORAL_CORE_THEME_NAMES[0];
     const theme = await client.oralTheme.findUnique({ where: { name: themeName } });
     expect(theme).toBeTruthy();
     const active = await client.oralQuestion.findMany({

@@ -17,7 +17,7 @@ import fs from "node:fs";
 import { execSync } from "node:child_process";
 import { setPrismaClient, disconnectPrisma } from "../src/db/prisma";
 import { seedOralPool, ensureOralPoolSeeded, seedFingerprint } from "../src/oral/seed";
-import { ORAL_THEMES, ORAL_QUESTIONS_PER_EXAM, ORAL_TOTAL_WEIGHT } from "../src/oral/themes";
+import { ORAL_THEMES, ORAL_QUESTIONS_PER_EXAM } from "../src/oral/themes";
 import seedRaw from "../prisma/seed/oral-questions.json";
 
 type SeedRow = {
@@ -37,7 +37,7 @@ const textOf = (r: SeedRow) => `${r.frage}\n${r.erw ?? ""}`;
 /** theme name -> id prefix used by this pool */
 const THEME_PREFIX: Record<string, string> = {
   "Recht der oeffentlichen Sicherheit und Ordnung": "RdOesO",
-  "Gewerberecht / Bewachungsverordnung": "Gewerberecht",
+  Gewerberecht: "Gewerberecht",
   "Buergerliches Gesetzbuch / Jedermannsrechte": "BGB",
   "Straf- und Verfahrensrecht": "StGB",
   "Umgang mit Waffen": "UmW",
@@ -167,7 +167,7 @@ describe("oral question pool — seed file integrity", () => {
   it("keeps a stable content fingerprint so unintended edits are visible", () => {
     // Guards against a silent bulk rewrite: any change to the pool text must
     // come with a deliberate update of this hash.
-    expect(seedFingerprint(rows)).toBe("c66413fefde8a206");
+    expect(seedFingerprint(rows)).toBe("e0317cb5327184ef");
   });
 });
 
@@ -299,9 +299,10 @@ describe("seed file matches the database after a correction run", () => {
       where: { examId },
       orderBy: { orderKey: "asc" },
     });
-    // 13 questions across 8 themes, 4 main themes x2, <=2 per theme
+    // 15 questions across 9 themes, <=2 per theme
     expect(items).toHaveLength(ORAL_QUESTIONS_PER_EXAM);
-    expect(new Set(items.map((i) => i.themeName)).size).toBe(8);
+    expect(items).toHaveLength(15);
+    expect(new Set(items.map((i) => i.themeName)).size).toBe(9);
     const perTheme = items.reduce<Record<string, number>>((acc, i) => {
       acc[i.themeName] = (acc[i.themeName] ?? 0) + 1;
       return acc;
@@ -314,7 +315,7 @@ describe("seed file matches the database after a correction run", () => {
     }
     await completeExam(client, examId);
     const before = await client.oralExam.findUnique({ where: { id: examId } });
-    expect(before!.percent).toBe(ORAL_TOTAL_WEIGHT);
+    expect(before!.percent).toBe(100);
     expect(before!.result).toBe("Bestanden");
     const ratingsBefore = items.map((i) => `${i.orderKey}:${i.questionId}`);
 
